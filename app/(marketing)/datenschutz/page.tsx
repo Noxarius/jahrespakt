@@ -25,7 +25,9 @@ export default function DatenschutzPage() {
           Wenn du dich auf die Warteliste einträgst, speichern wir deine
           E-Mail-Adresse und den Zeitpunkt der Anmeldung. Wir nutzen sie
           ausschliesslich, um dich über den Start von Jahrespakt zu informieren.
-          Du kannst die Löschung jederzeit per E-Mail an uns verlangen.
+          Wir speichern deine E-Mail-Adresse bis spätestens 31.03.2027 und
+          löschen sie danach. Auf Wunsch löschen wir sie jederzeit sofort –
+          eine E-Mail an uns genügt.
         </p>
       </section>
       <section>
