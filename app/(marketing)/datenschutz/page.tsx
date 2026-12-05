@@ -53,12 +53,13 @@ export default function DatenschutzPage() {
       <section>
         <h2>4. Datenübermittlung ins Ausland</h2>
         <p>
-          Deine Daten werden in der EU (Irland) gespeichert und verarbeitet.
-          Die EU gilt nach Schweizer Recht als Raum mit angemessenem
-          Datenschutz. Da Vercel und Supabase Unternehmen mit Sitz in den USA
-          sind, ist ein Zugriff aus den USA (z. B. für Support oder aufgrund
-          behördlicher Anordnungen) nicht vollständig auszuschliessen. Dafür
-          gelten folgende Garantien:
+          Die Daten der Warteliste werden in der EU (Irland) gespeichert. Die
+          EU gilt nach Schweizer Recht als Raum mit angemessenem Datenschutz.
+          Vercel verarbeitet technische Daten (z. B. Server-Logs) auch in den
+          USA und an weiteren Standorten seines weltweiten Servernetzes. Da
+          Vercel und Supabase Unternehmen mit Sitz in den USA sind, ist zudem
+          ein Zugriff aus den USA (z. B. für Support oder aufgrund behördlicher
+          Anordnungen) nicht auszuschliessen. Dafür gelten folgende Garantien:
         </p>
         <ul>
           <li>
