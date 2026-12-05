@@ -38,7 +38,7 @@ export default function DatenschutzPage() {
           </li>
           <li>
             <strong>Supabase</strong> speichert die Daten der Warteliste in
-            einem Rechenzentrum in der EU.
+            einem Rechenzentrum in der EU (Irland).
           </li>
         </ul>
         <p>[Angaben zu Datenübermittlung in die USA / Standardvertragsklauseln ergänzen]</p>
