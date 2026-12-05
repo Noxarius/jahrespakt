@@ -10,11 +10,11 @@ export default function ImpressumPage() {
       <section>
         <h2>Verantwortlich für den Inhalt</h2>
         <p>
-          [Vorname Nachname]
+          Patrick Schöpfer
           <br />
-          [Strasse Nr.]
+          Axenfels 10a
           <br />
-          [PLZ Ort]
+          6443 Morschach
           <br />
           Schweiz
         </p>
@@ -24,10 +24,6 @@ export default function ImpressumPage() {
         <p>
           E-Mail: <a href="mailto:hallo@jahrespakt.ch">hallo@jahrespakt.ch</a>
         </p>
-      </section>
-      <section>
-        <h2>Unternehmensangaben</h2>
-        <p>[Rechtsform, ggf. Handelsregister-Eintrag und UID – oder streichen, falls Einzelperson ohne Eintrag]</p>
       </section>
       <section>
         <h2>Haftungsausschluss</h2>
