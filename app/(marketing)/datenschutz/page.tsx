@@ -57,10 +57,22 @@ export default function DatenschutzPage() {
           Die EU gilt nach Schweizer Recht als Raum mit angemessenem
           Datenschutz. Da Vercel und Supabase Unternehmen mit Sitz in den USA
           sind, ist ein Zugriff aus den USA (z. B. für Support oder aufgrund
-          behördlicher Anordnungen) nicht vollständig auszuschliessen. Wir
-          stützen uns dafür auf das Swiss-U.S. bzw. EU-U.S. Data Privacy
-          Framework sowie auf die Standardvertragsklauseln in den
-          Auftragsverarbeitungsverträgen der Anbieter.
+          behördlicher Anordnungen) nicht vollständig auszuschliessen. Dafür
+          gelten folgende Garantien:
+        </p>
+        <ul>
+          <li>
+            <strong>Vercel</strong> ist unter dem Swiss-U.S. und dem EU-U.S.
+            Data Privacy Framework zertifiziert.
+          </li>
+          <li>
+            Mit <strong>Supabase</strong> besteht ein
+            Auftragsverarbeitungsvertrag mit den Standardvertragsklauseln der
+            EU-Kommission, ergänzt für die Schweiz.
+          </li>
+        </ul>
+        <p>
+          Bei Fragen dazu kannst du dich jederzeit an uns wenden.
         </p>
       </section>
       <section>
