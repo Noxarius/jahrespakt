@@ -15,7 +15,7 @@ export default function DatenschutzPage() {
       <section>
         <h2>1. Verantwortliche Stelle</h2>
         <p>
-          [Vorname Nachname, Adresse] – Kontakt:{" "}
+          Patrick Schöpfer, Axenfels 10a, 6443 Morschach, Schweiz – Kontakt:{" "}
           <a href="mailto:hallo@jahrespakt.ch">hallo@jahrespakt.ch</a>
         </p>
       </section>
@@ -32,26 +32,54 @@ export default function DatenschutzPage() {
         <h2>3. Hosting und Datenbank</h2>
         <ul>
           <li>
-            <strong>Vercel Inc.</strong> (USA) hostet diese Website. Beim Aufruf
-            werden technisch notwendige Daten wie IP-Adresse und Zeitpunkt
-            verarbeitet (Server-Logs).
+            <strong>Vercel Inc.</strong> (USA) hostet diese Website. Die
+            Server-Funktionen, die deine Eingaben verarbeiten (z. B. die
+            Anmeldung zur Warteliste), laufen in einem Rechenzentrum in{" "}
+            <strong>Dublin (Irland)</strong>. Statische Inhalte wie Texte und
+            Bilder liefert Vercel über ein weltweites Netz von Servern aus,
+            jeweils vom Standort in deiner Nähe. Dabei werden technisch
+            notwendige Daten wie IP-Adresse, Zeitpunkt und aufgerufene Seite
+            verarbeitet und kurzzeitig in Server-Logs gespeichert.
           </li>
           <li>
-            <strong>Supabase</strong> speichert die Daten der Warteliste in
-            einem Rechenzentrum in der EU (Irland).
+            <strong>Supabase Inc.</strong> (USA) betreibt unsere Datenbank. Die
+            Daten der Warteliste werden in einem Rechenzentrum in{" "}
+            <strong>Irland (EU)</strong> gespeichert. Dein Browser hat keinen
+            direkten Kontakt zur Datenbank – die Anmeldung läuft über unsere
+            Server-Funktion in Dublin.
           </li>
         </ul>
-        <p>[Angaben zu Datenübermittlung in die USA / Standardvertragsklauseln ergänzen]</p>
       </section>
       <section>
-        <h2>4. Cookies und Analyse</h2>
+        <h2>4. Datenübermittlung ins Ausland</h2>
+        <p>
+          Deine Daten werden in der EU (Irland) gespeichert und verarbeitet.
+          Die EU gilt nach Schweizer Recht als Raum mit angemessenem
+          Datenschutz. Da Vercel und Supabase Unternehmen mit Sitz in den USA
+          sind, ist ein Zugriff aus den USA (z. B. für Support oder aufgrund
+          behördlicher Anordnungen) nicht vollständig auszuschliessen. Wir
+          stützen uns dafür auf das Swiss-U.S. bzw. EU-U.S. Data Privacy
+          Framework sowie auf die Standardvertragsklauseln in den
+          Auftragsverarbeitungsverträgen der Anbieter.
+        </p>
+      </section>
+      <section>
+        <h2>5. Kontakt per E-Mail</h2>
+        <p>
+          Wenn du uns schreibst, verarbeiten wir deine Nachricht und
+          E-Mail-Adresse, um dir zu antworten. Unser E-Mail-Postfach wird von
+          der Hostpoint AG in der Schweiz betrieben.
+        </p>
+      </section>
+      <section>
+        <h2>6. Cookies und Analyse</h2>
         <p>
           Diese Seite setzt derzeit keine Tracking-Cookies.
           [Abschnitt zum Analytics-Tool ergänzen, sobald eingebunden.]
         </p>
       </section>
       <section>
-        <h2>5. Deine Rechte</h2>
+        <h2>7. Deine Rechte</h2>
         <p>
           Du hast das Recht auf Auskunft, Berichtigung und Löschung deiner Daten
           sowie auf Herausgabe deiner Daten. Schreib uns dazu an{" "}
