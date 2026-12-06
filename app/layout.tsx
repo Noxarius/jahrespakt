@@ -1,20 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Azeret_Mono, Brygada_1918, Schibsted_Grotesk } from "next/font/google";
 
 import { NightSky } from "@/components/brand/night-sky";
 
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+// Body: Scandinavian newspaper grotesk, very legible.
+const bodyFont = Schibsted_Grotesk({
+  variable: "--font-body",
   subsets: ["latin"],
 });
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+// Titles: Brygada 1918, a warm book serif with a hand-written italic.
+const titleFont = Brygada_1918({
+  variable: "--font-title",
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
+});
+
+// Labels: typewriter-like mono for small uppercase captions.
+const labelFont = Azeret_Mono({
+  variable: "--font-label",
+  subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -34,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="de-CH"
-      className={`${inter.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${bodyFont.variable} ${titleFont.variable} ${labelFont.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-full flex-col">
         <NightSky />
