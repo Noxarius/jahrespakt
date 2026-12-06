@@ -1,3 +1,5 @@
+import { InteractiveStars } from "./interactive-stars";
+
 // Fixed New Year's Eve sky behind every page: stars, moon, shooting stars,
 // a warm horizon and film grain. Pure CSS/SVG, deterministic (no hydration
 // mismatch), decorative only.
@@ -84,6 +86,9 @@ export function NightSky() {
           />
         ))}
       </svg>
+
+      {/* Stars that react to the pointer */}
+      <InteractiveStars />
 
       {/* Shooting stars */}
       {[
