@@ -28,7 +28,14 @@ export async function requireUser(): Promise<CurrentUser> {
 }
 
 // Absolute site URL for links in e-mails (no trailing slash).
+// Vercel previews use their stable branch URL so the login link
+// returns to the same preview instead of production.
 export function getSiteUrl() {
+  const branchUrl = process.env.VERCEL_BRANCH_URL;
+  if (process.env.VERCEL_ENV === "preview" && branchUrl) {
+    return `https://${branchUrl}`;
+  }
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!siteUrl) {
     throw new Error("Missing NEXT_PUBLIC_SITE_URL (see .env.example).");
