@@ -77,6 +77,13 @@ begin
   exception when foreign_key_violation then null;
   end;
 
+  -- B must not check in on A's resolution via the check-in function (Phase 2c).
+  begin
+    perform public.adjust_checkin(res_a, date '2027-01-04', 1);
+    raise exception 'RLS FAIL: user B checked in on A''s resolution';
+  exception when no_data_found then null;
+  end;
+
   -- ---------- anonymous visitor ----------
   reset role;
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
