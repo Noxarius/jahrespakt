@@ -8,7 +8,7 @@ import { TEMPLATES, templateTitle, type ResolutionTemplate } from "@/lib/resolut
 import { CategoryIcon } from "./category-icon";
 
 const itemClass =
-  "flex min-h-14 w-full items-center gap-3 rounded-xl border bg-background p-3 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "glass flex min-h-14 w-full items-center gap-3 rounded-2xl p-3 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-glow/50 hover:shadow-[0_10px_30px_-12px_rgb(255_181_71/0.4)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 // Screen 1: pick one of the templates or start from scratch.
 export function TemplatePicker({
@@ -26,7 +26,7 @@ export function TemplatePicker({
         {TEMPLATES.map((template) => (
           <li key={template.id}>
             <button type="button" className={itemClass} onClick={() => onPick(template)}>
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/35 text-amber-glow">
                 <CategoryIcon category={template.category} className="size-5" />
               </span>
               <span className="flex flex-1 flex-col">
@@ -48,7 +48,7 @@ export function TemplatePicker({
         ))}
       </ul>
       <button type="button" className={itemClass} onClick={onCustom}>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-dashed">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed border-amber-glow/50 text-amber-glow">
           <PenLine className="size-5" aria-hidden />
         </span>
         <span className="flex-1 font-medium">Eigenen Vorsatz erstellen</span>

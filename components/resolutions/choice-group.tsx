@@ -24,7 +24,7 @@ export function ChoiceGroup<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <legend className="label-caps mb-2 text-cream/80">{legend}</legend>
       <div className={cn("flex gap-2", wrap ? "flex-wrap" : "")}>
         {options.map((option) => (
           <label
@@ -34,8 +34,8 @@ export function ChoiceGroup<T extends string>({
               "has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
               wrap ? "flex-none" : "",
               value === option.value
-                ? "border-primary bg-primary text-primary-foreground"
-                : "bg-background hover:bg-muted",
+                ? "border-amber-glow bg-amber-glow text-night shadow-[0_0_18px_rgb(255_181_71/0.35)]"
+                : "border-cream/15 bg-cream/[0.04] hover:border-amber-glow/50",
             )}
           >
             <input

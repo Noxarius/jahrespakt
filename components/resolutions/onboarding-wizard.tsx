@@ -2,9 +2,10 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, PartyPopper } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
 import { createResolution } from "@/app/(app)/actions/resolutions";
+import { WaxSeal } from "@/components/brand/wax-seal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { describeStep } from "@/lib/resolutions/describe";
 import type { ResolutionTemplate } from "@/lib/resolutions/templates";
@@ -83,9 +84,9 @@ export function OnboardingWizard({
     setDraft(next);
   }
 
-  const headingClass = "text-3xl font-bold tracking-tight outline-none";
+  const headingClass = "animate-rise font-title text-5xl outline-none";
   const progress = (
-    <p className="text-sm font-medium text-muted-foreground">Schritt {step} von 3</p>
+    <p className="label-caps text-amber-glow">Schritt {step} von 3</p>
   );
 
   if (step === 3) {
@@ -93,13 +94,18 @@ export function OnboardingWizard({
     return (
       <div className="flex flex-col gap-6">
         {progress}
-        <div className="flex flex-col items-start gap-3">
-          <PartyPopper className="size-10 text-amber-500" aria-hidden />
+        <div className="glass relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl px-6 pt-8 pb-7 text-center">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 -top-20 h-56"
+            style={{ background: "radial-gradient(circle, rgb(255 181 71 / 22%), transparent 65%)" }}
+          />
+          <WaxSeal text="2027" className="animate-seal size-32" />
           <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
-            Geschafft!
+            Besiegelt.
           </h1>
-          <p className="text-lg">
-            «{state.message}» ist dein Vorsatz für 2027.
+          <p className="font-title text-2xl leading-snug text-cream">
+            «{state.message}»
           </p>
           <p className="text-muted-foreground">
             Dein Schritt:{" "}
@@ -112,8 +118,8 @@ export function OnboardingWizard({
           </p>
         </div>
         <div className="flex flex-col gap-3">
-          <Link href="/heute" className={buttonVariants({ className: "h-12 text-base" })}>
-            Zu Heute
+          <Link href="/heute" className={buttonVariants({ className: "animate-glow h-12 text-base font-semibold" })}>
+            Los geht&apos;s – zu Heute
           </Link>
           <Button type="button" variant="outline" className="h-12 text-base" onClick={onRestart}>
             Noch einen Vorsatz
@@ -175,8 +181,8 @@ export function OnboardingWizard({
           {state.message}
         </p>
       )}
-      <Button type="submit" disabled={pending} className="h-12 text-base">
-        {pending ? "Wird gespeichert …" : "Vorsatz speichern"}
+      <Button type="submit" disabled={pending} className="h-12 text-base font-semibold shadow-[0_0_24px_rgb(255_181_71/0.35)]">
+        {pending ? "Wird besiegelt …" : "Pakt besiegeln"}
       </Button>
     </form>
   );

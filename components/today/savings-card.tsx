@@ -63,8 +63,8 @@ export function SavingsCard({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border bg-background transition-colors",
-        done && "border-emerald-500 bg-emerald-50",
+        "relative overflow-hidden rounded-3xl backdrop-blur-xl transition-all duration-500",
+        done ? "glow-done border" : "glass",
       )}
     >
       {open ? (
@@ -80,7 +80,7 @@ export function SavingsCard({
             defaultValue={saved > 0 ? String(saved) : ""}
             placeholder={step.toFixed(2)}
             aria-describedby={`${inputId}-hint`}
-            className="h-12 bg-background px-4 text-base md:text-base"
+            className="h-12 bg-night/60 px-4 text-base md:text-base"
           />
           <p
             id={`${inputId}-hint`}
@@ -107,13 +107,13 @@ export function SavingsCard({
           className="flex min-h-28 w-full flex-col gap-3 rounded-2xl p-4 pr-14 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/35 text-amber-glow">
               <CategoryIcon category={resolution.category} className="size-5" />
             </span>
-            <span className="font-medium break-words">{resolution.title}</span>
+            <span className="font-title text-2xl leading-tight break-words">{resolution.title}</span>
           </span>
           <ProgressBar value={saved} max={step} label={`${formatChf(saved)} von ${formatChf(step)}`} />
-          <span className={cn("text-sm", done ? "font-medium text-emerald-800" : "text-muted-foreground")}>
+          <span className={cn("text-sm", done ? "font-medium text-amber-glow" : "text-muted-foreground")}>
             {done
               ? `${formatChf(saved)} im ${month} – Monatsschritt geschafft! 🎉`
               : saved > 0

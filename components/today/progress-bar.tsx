@@ -20,9 +20,9 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
-      className={cn("h-2.5 w-full overflow-hidden rounded-full bg-muted", className)}
+      className={cn("h-2.5 w-full overflow-hidden rounded-full bg-cream/10", className)}
     >
-      <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${percent}%` }} />
+      <div className="bar-gold h-full rounded-full transition-all duration-700" style={{ width: `${percent}%` }} />
     </div>
   );
 }
@@ -37,7 +37,7 @@ export function Segments({ value, target, label }: { value: number; target: numb
           key={i}
           className={cn(
             "h-2.5 flex-1 rounded-full transition-colors",
-            i < value ? "bg-emerald-500" : "bg-muted",
+            i < value ? "bar-gold" : "bg-cream/10",
           )}
         />
       ))}

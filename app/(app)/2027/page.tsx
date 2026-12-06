@@ -14,7 +14,7 @@ export default function YearPage() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Dein 2027</h1>
+        <h1 className="animate-rise font-title text-5xl">Dein 2027</h1>
         <p className="text-muted-foreground">
           Jede geschaffte Woche zählt – verpasste ziehen nichts ab.
         </p>

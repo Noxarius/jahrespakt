@@ -18,7 +18,7 @@ export default function HeutePage() {
   return (
     <section className="flex flex-col gap-6 pb-20">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Heute</h1>
+        <h1 className="animate-rise font-title text-5xl">Heute</h1>
         <p className="text-muted-foreground">Tipp auf einen Vorsatz, wenn du ihn gemacht hast.</p>
       </div>
       <Suspense fallback={<p className="text-muted-foreground">Einen Moment …</p>}>
@@ -35,8 +35,8 @@ async function Today() {
   return (
     <>
       {today < YEAR_START && (
-        <p className="rounded-xl bg-muted p-4 text-sm">
-          <strong>Aufwärmrunde:</strong> Probier die Check-ins ruhig schon aus. Richtig los geht&apos;s
+        <p className="glass rounded-2xl p-4 text-sm text-cream/85">
+          <span className="label-caps mr-2 text-amber-glow">Aufwärmrunde</span> Probier die Check-ins ruhig schon aus. Richtig los geht&apos;s
           am {formatDateCh(YEAR_START)}.
         </p>
       )}

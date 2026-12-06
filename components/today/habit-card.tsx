@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { EditLink } from "./edit-link";
 import { Segments } from "./progress-bar";
+import { Sparks, type Burst } from "./sparks";
 import type { Toast } from "./undo-toast";
 
 function statusText(count: number, target: number, label: string) {
@@ -36,6 +37,8 @@ export function HabitCard({
   const label = periodLabel(resolution.cadence);
   const [count, setCount] = useState(item.count);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const [bursts, setBursts] = useState<Burst[]>([]);
+  const burstId = useRef(0);
   const router = useRouter();
 
   function enqueue(task: () => Promise<void>) {
@@ -53,7 +56,18 @@ export function HabitCard({
     });
   }
 
-  function tap() {
+  function sparkle(event: React.MouseEvent<HTMLButtonElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    // Keyboard clicks have no pointer position: burst from the centre.
+    const x = event.clientX ? event.clientX - rect.left : rect.width / 2;
+    const y = event.clientY ? event.clientY - rect.top : rect.height / 2;
+    const id = (burstId.current += 1);
+    setBursts((b) => [...b, { id, x, y }]);
+    setTimeout(() => setBursts((b) => b.filter((burst) => burst.id !== id)), 900);
+  }
+
+  function tap(event: React.MouseEvent<HTMLButtonElement>) {
+    sparkle(event);
     const next = count + 1;
     setCount(next);
     navigator.vibrate?.(10);
@@ -77,8 +91,8 @@ export function HabitCard({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border bg-background transition-colors",
-        done && "border-emerald-500 bg-emerald-50",
+        "relative overflow-hidden rounded-3xl backdrop-blur-xl transition-all duration-500",
+        done ? "glow-done border" : "glass",
       )}
     >
       <button
@@ -88,16 +102,17 @@ export function HabitCard({
         className="flex min-h-28 w-full flex-col gap-3 rounded-2xl p-4 pr-14 text-left outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] motion-safe:transition-transform"
       >
         <span className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/35 text-amber-glow">
             <CategoryIcon category={resolution.category} className="size-5" />
           </span>
-          <span className="font-medium break-words">{resolution.title}</span>
+          <span className="font-title text-2xl leading-tight break-words">{resolution.title}</span>
         </span>
         <Segments value={count} target={target} label={`${count} von ${target} ${label}`} />
-        <span className={cn("text-sm", done ? "font-medium text-emerald-800" : "text-muted-foreground")}>
+        <span className={cn("text-sm", done ? "font-medium text-amber-glow" : "text-muted-foreground")}>
           {statusText(count, target, label)}
         </span>
       </button>
+      <Sparks bursts={bursts} />
       <EditLink id={resolution.id} title={resolution.title} />
     </div>
   );
