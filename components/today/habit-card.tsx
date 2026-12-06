@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { Minus } from "lucide-react";
 
 import { adjustCheckin } from "@/app/(app)/actions/checkins";
+import { WaxSeal } from "@/components/brand/wax-seal";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
 import type { TodayItem } from "@/lib/checkins/queries";
 import { periodLabel } from "@/lib/periods";
 import { cn } from "@/lib/utils";
 
 import { DetailLink } from "./detail-link";
+import { RestartPrompt } from "./restart-prompt";
 import { Segments } from "./progress-bar";
 import { Sparks, type Burst } from "./sparks";
 import type { Toast } from "./undo-toast";
@@ -40,7 +42,10 @@ export function HabitCard({
   onToast: (toast: Omit<Toast, "id">) => void;
 }) {
   const { resolution, periodStart } = item;
-  const target = resolution.target_per_period ?? 1;
+  const [newTarget, setNewTarget] = useState<number | null>(null);
+  const [paused, setPaused] = useState(item.paused);
+  const [stamp, setStamp] = useState(false);
+  const target = newTarget ?? resolution.target_per_period ?? 1;
   const label = periodLabel(resolution.cadence);
   const unit = resolution.cadence === "weekly" ? "Woche" : "Monat";
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -92,6 +97,16 @@ export function HabitCard({
     onToast({ message: `−1 · jetzt ${count - 1} von ${target} ${label}`, onUndo: () => send(1) });
   }
 
+  function restarted(goal: number) {
+    setNewTarget(goal);
+    setPaused(false);
+    setStamp(true);
+    setTimeout(() => setStamp(false), 1600);
+    navigator.vibrate?.([10, 40, 10]);
+    onToast({ message: `🌱 Neustart! Ab jetzt ${goal}× ${resolution.cadence === "weekly" ? "pro Woche" : "pro Monat"} – du schaffst das.` });
+    router.refresh();
+  }
+
   const done = count >= target;
 
   return (
@@ -101,6 +116,7 @@ export function HabitCard({
         done ? "glow-done border" : "glass",
       )}
     >
+      <div className="relative">
       <button
         type="button"
         onClick={add}
@@ -115,7 +131,7 @@ export function HabitCard({
         </span>
         <Segments value={count} target={target} label={`${count} von ${target} ${label}`} />
         <span className={cn("pr-10 text-sm", done ? "font-medium text-amber-glow" : "text-muted-foreground")}>
-          {statusText(count, target, label, daysLeft)}
+          {paused && !done ? `${count} von ${target} ${label}` : statusText(count, target, label, daysLeft)}
         </span>
       </button>
       {count > 0 && (
@@ -127,6 +143,22 @@ export function HabitCard({
         >
           <Minus className="size-4" aria-hidden />
         </button>
+      )}
+      </div>
+      {paused && (
+        <RestartPrompt
+          resolutionId={resolution.id}
+          title={resolution.title}
+          cadence={resolution.cadence}
+          target={target}
+          onRestarted={restarted}
+          onError={() => onToast({ message: "Das hat nicht geklappt. Versuch es bitte nochmals." })}
+        />
+      )}
+      {stamp && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <WaxSeal text="Neu" className="animate-seal size-24" />
+        </div>
       )}
       <Sparks bursts={bursts} />
       <DetailLink id={resolution.id} title={resolution.title} />

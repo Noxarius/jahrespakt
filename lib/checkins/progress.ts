@@ -1,6 +1,8 @@
 import { periodStart, periodStartsBetween, YEAR_END, YEAR_START } from "@/lib/periods";
 import type { Resolution } from "@/lib/resolutions/types";
 
+import { restartMarks, sinceLastRestart, targetFor, type RestartRow } from "./restarts";
+
 export type CheckinRow = {
   resolution_id: string;
   period_start: string;
@@ -13,6 +15,8 @@ export type HabitYearStats = {
   notStarted: boolean;
   done: number;
   counted: number;
+  // Reached periods since the last restart; null if never restarted.
+  sinceRestart: number | null;
 };
 
 export type SavingsYearStats = {
@@ -25,15 +29,18 @@ export type YearStats = HabitYearStats | SavingsYearStats;
 
 // Habit: periods reached / periods so far. The running period only counts
 // once it is reached, so a half-finished week never looks like a miss.
+// Each period is judged by the goal that applied at the time (restarts).
 export function habitYearStats(
   resolution: Resolution,
   checkins: CheckinRow[],
   today: string,
+  restarts: RestartRow[] = [],
 ): HabitYearStats {
   if (today < resolution.start_date) {
-    return { kind: "habit", notStarted: true, done: 0, counted: 0 };
+    return { kind: "habit", notStarted: true, done: 0, counted: 0, sinceRestart: null };
   }
-  const target = resolution.target_per_period ?? 1;
+  const marks = restartMarks(resolution, restarts);
+  const restartedFrom = sinceLastRestart(marks);
   const counts = new Map(
     checkins
       .filter((c) => c.resolution_id === resolution.id)
@@ -44,13 +51,15 @@ export function habitYearStats(
 
   let done = 0;
   let counted = 0;
+  let sinceRestart = 0;
   for (const p of periodStartsBetween(resolution.start_date, lastDay, resolution.cadence)) {
-    const reached = (counts.get(p) ?? 0) >= target;
+    const reached = (counts.get(p) ?? 0) >= targetFor(resolution, marks, p);
     if (p === current && !reached) continue;
     counted += 1;
     if (reached) done += 1;
+    if (reached && restartedFrom && p >= restartedFrom) sinceRestart += 1;
   }
-  return { kind: "habit", notStarted: false, done, counted };
+  return { kind: "habit", notStarted: false, done, counted, sinceRestart: restartedFrom ? sinceRestart : null };
 }
 
 // Savings: everything deposited so far against the goal.
@@ -61,10 +70,15 @@ export function savingsYearStats(resolution: Resolution, checkins: CheckinRow[])
   return { kind: "savings", saved, goal: Number(resolution.savings_target_chf ?? 0) };
 }
 
-export function yearStats(resolution: Resolution, checkins: CheckinRow[], today: string): YearStats {
+export function yearStats(
+  resolution: Resolution,
+  checkins: CheckinRow[],
+  today: string,
+  restarts: RestartRow[] = [],
+): YearStats {
   return resolution.kind === "savings"
     ? savingsYearStats(resolution, checkins)
-    : habitYearStats(resolution, checkins, today);
+    : habitYearStats(resolution, checkins, today, restarts);
 }
 
 // Encouraging one-liners. Never frames a missed period as failure.
@@ -83,14 +97,20 @@ export function encouragement(stats: YearStats, cadence: Resolution["cadence"]) 
   return `Jede neue ${unit} ist ein frischer Start.`;
 }
 
-export type PeriodState = "reached" | "open" | "current" | "future" | "inactive";
+export type PeriodState = "reached" | "open" | "pause" | "current" | "future" | "inactive";
 
-export type PeriodCell = { start: string; state: PeriodState; count: number };
+export type PeriodCell = { start: string; state: PeriodState; count: number; restart: boolean };
 
 // One cell per period of 2027 for the star map. "open" = past and not
-// reached (shown neutral, never as failure); "inactive" = before the start.
-export function periodCells(resolution: Resolution, checkins: CheckinRow[], today: string): PeriodCell[] {
-  const target = resolution.target_per_period ?? 1;
+// reached (neutral, never a failure); "pause" = missed before a restart;
+// "inactive" = before the start. `restart` marks the period of a restart.
+export function periodCells(
+  resolution: Resolution,
+  checkins: CheckinRow[],
+  today: string,
+  restarts: RestartRow[] = [],
+): PeriodCell[] {
+  const marks = restartMarks(resolution, restarts);
   const counts = new Map(
     checkins.filter((c) => c.resolution_id === resolution.id).map((c) => [c.period_start, c.count]),
   );
@@ -99,11 +119,12 @@ export function periodCells(resolution: Resolution, checkins: CheckinRow[], toda
   return periodStartsBetween(YEAR_START, YEAR_END, resolution.cadence).map((start) => {
     const count = counts.get(start) ?? 0;
     let state: PeriodState;
-    if (count >= target) state = "reached";
+    if (count >= targetFor(resolution, marks, start)) state = "reached";
     else if (start < first) state = "inactive";
     else if (start === current) state = "current";
     else if (start > current) state = "future";
+    else if (marks.some((m) => m.start > start)) state = "pause";
     else state = "open";
-    return { start, state, count };
+    return { start, state, count, restart: marks.some((m) => m.start === start) };
   });
 }

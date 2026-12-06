@@ -1,4 +1,4 @@
--- RLS isolation check (Phase 2a). Run in the Supabase SQL Editor.
+-- RLS isolation check (Phase 2a, extended in 2c and 3a). Run in the Supabase SQL Editor.
 -- Creates two temporary test users, writes data as user A and checks that
 -- user B and anonymous visitors cannot read or change it.
 -- Everything runs in one transaction and is rolled back: nothing is kept.
@@ -35,6 +35,13 @@ begin
 
   select count(*) into n from public.resolutions;
   if n <> 1 then raise exception 'RLS FAIL: user A sees % resolutions, expected 1', n; end if;
+
+  -- A can restart their own resolution: goal 2 -> 1, logged with both goals.
+  perform public.restart_resolution(res_a, 1);
+  select count(*) into n from public.restarts where resolution_id = res_a and previous_target = 2 and new_target = 1;
+  if n <> 1 then raise exception 'RLS FAIL: restart by A was not logged'; end if;
+  select target_per_period into n from public.resolutions where id = res_a;
+  if n <> 1 then raise exception 'RLS FAIL: restart did not set the new goal'; end if;
 
   -- A must not be able to grant themselves premium.
   begin
@@ -81,6 +88,13 @@ begin
   begin
     perform public.adjust_checkin(res_a, date '2027-01-04', 1);
     raise exception 'RLS FAIL: user B checked in on A''s resolution';
+  exception when no_data_found then null;
+  end;
+
+  -- B must not restart A's resolution (Phase 3a).
+  begin
+    perform public.restart_resolution(res_a, 1);
+    raise exception 'RLS FAIL: user B restarted A''s resolution';
   exception when no_data_found then null;
   end;
 

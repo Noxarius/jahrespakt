@@ -7,12 +7,15 @@ import type { Resolution } from "@/lib/resolutions/types";
 import { createClient } from "@/lib/supabase/server";
 
 import type { CheckinRow } from "./progress";
+import { isPaused, previousPeriodStart, restartMarks, type RestartRow } from "./restarts";
 
 export type TodayItem = {
   resolution: Resolution;
   periodStart: string;
   count: number;
   amountChf: number;
+  // Last period missed its goal: the card offers a fresh start.
+  paused: boolean;
 };
 
 const CHECKIN_COLUMNS = "resolution_id, period_start, count, amount_chf";
@@ -28,25 +31,46 @@ async function loadCheckins(resolutionIds: string[], periodStarts?: string[]) {
   return (data ?? []) as CheckinRow[];
 }
 
+async function loadRestarts(resolutionIds: string[]) {
+  if (resolutionIds.length === 0) return [];
+  await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("restarts")
+    .select("resolution_id, restarted_at, previous_target, new_target")
+    .in("resolution_id", resolutionIds);
+  if (error) throw new Error(`Could not load restarts: ${error.message}`);
+  return (data ?? []) as RestartRow[];
+}
+
 // Active resolutions with the check-ins of their current period.
 export async function getTodayItems(): Promise<{ today: string; items: TodayItem[] }> {
   // Read the session first: the date must be computed per request.
   const resolutions = await getActiveResolutions();
   const today = todayZurich();
   const current = (r: Resolution) => periodStart(today, r.kind === "savings" ? "monthly" : r.cadence);
-  const checkins = await loadCheckins(
-    resolutions.map((r) => r.id),
-    [periodStart(today, "weekly"), periodStart(today, "monthly")],
-  );
+  const ids = resolutions.map((r) => r.id);
+  const [checkins, restarts] = await Promise.all([
+    loadCheckins(ids, [
+      periodStart(today, "weekly"),
+      periodStart(today, "monthly"),
+      previousPeriodStart(today, "weekly"),
+      previousPeriodStart(today, "monthly"),
+    ]),
+    loadRestarts(ids),
+  ]);
 
   const items = resolutions.map((resolution) => {
     const p = current(resolution);
-    const row = checkins.find((c) => c.resolution_id === resolution.id && c.period_start === p);
+    const own = checkins.filter((c) => c.resolution_id === resolution.id);
+    const row = own.find((c) => c.period_start === p);
+    const counts = new Map(own.map((c) => [c.period_start, c.count]));
     return {
       resolution,
       periodStart: p,
       count: row?.count ?? 0,
       amountChf: Number(row?.amount_chf ?? 0),
+      paused: isPaused(resolution, counts, restartMarks(resolution, restarts), today),
     };
   });
   return { today, items };
@@ -56,8 +80,9 @@ export async function getTodayItems(): Promise<{ today: string; items: TodayItem
 export async function getYearData() {
   const resolutions = await getActiveResolutions();
   const today = todayZurich();
-  const checkins = await loadCheckins(resolutions.map((r) => r.id));
-  return { today, resolutions, checkins };
+  const ids = resolutions.map((r) => r.id);
+  const [checkins, restarts] = await Promise.all([loadCheckins(ids), loadRestarts(ids)]);
+  return { today, resolutions, checkins, restarts };
 }
 
 // One resolution with all its check-ins, for the detail page.
@@ -65,6 +90,9 @@ export async function getResolutionHistory(id: string) {
   const resolution = await getResolution(id);
   if (!resolution) return null;
   const today = todayZurich();
-  const checkins = await loadCheckins([resolution.id]);
-  return { today, resolution, checkins };
+  const [checkins, restarts] = await Promise.all([
+    loadCheckins([resolution.id]),
+    loadRestarts([resolution.id]),
+  ]);
+  return { today, resolution, checkins, restarts };
 }

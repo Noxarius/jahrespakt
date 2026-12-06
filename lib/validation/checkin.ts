@@ -27,6 +27,13 @@ export const depositSchema = z.object({
   ),
 });
 
+export const restartSchema = z.object({
+  resolutionId: resolutionIdSchema,
+  target: z.coerce.number().int().min(1).max(31),
+});
+
+export type RestartResult = { status: "ok"; target: number } | { status: "error" };
+
 export type CheckinResult =
   | { status: "ok"; count: number }
   | { status: "stale" }

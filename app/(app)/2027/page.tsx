@@ -21,7 +21,8 @@ export default function YearPage() {
         <p className="label-caps text-amber-glow">Jahresübersicht</p>
         <h1 className="animate-rise font-title text-5xl">Dein 2027</h1>
         <p className="text-muted-foreground">
-          Jeder Stern ist eine geschaffte Etappe. Verpasste ziehen nichts ab – sie bleiben einfach dunkel.
+          Jeder Stern ist eine geschaffte Etappe. Verpasste ziehen nichts ab – vor einem Neustart werden sie
+          zur Pause.
         </p>
       </div>
       <Suspense fallback={<CardSkeleton />}>
@@ -32,7 +33,7 @@ export default function YearPage() {
 }
 
 async function Overview() {
-  const [{ today, resolutions, checkins }, archived] = await Promise.all([
+  const [{ today, resolutions, checkins, restarts }, archived] = await Promise.all([
     getYearData(),
     getArchivedResolutions(),
   ]);
@@ -45,7 +46,7 @@ async function Overview() {
     );
   }
 
-  const stats = resolutions.map((r) => yearStats(r, checkins, today));
+  const stats = resolutions.map((r) => yearStats(r, checkins, today, restarts));
   const stars = stats.reduce((n, s) => n + (s.kind === "habit" ? s.done : 0), 0);
   const saved = stats.reduce((n, s) => n + (s.kind === "savings" ? s.saved : 0), 0);
 
@@ -67,7 +68,7 @@ async function Overview() {
             <YearCard
               resolution={resolution}
               stats={stats[i]}
-              cells={resolution.kind === "habit" ? periodCells(resolution, checkins, today) : undefined}
+              cells={resolution.kind === "habit" ? periodCells(resolution, checkins, today, restarts) : undefined}
             />
           </li>
         ))}
