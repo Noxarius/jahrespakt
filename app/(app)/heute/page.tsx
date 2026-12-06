@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+import { Plus } from "lucide-react";
 
-import { ResolutionList } from "@/components/resolutions/resolution-list";
-import { getActiveResolutions } from "@/lib/resolutions/queries";
+import { EmptyState } from "@/components/resolutions/empty-state";
+import { TodayBoard } from "@/components/today/today-board";
+import { buttonVariants } from "@/components/ui/button";
+import { getTodayItems } from "@/lib/checkins/queries";
+import { formatDateCh, YEAR_START } from "@/lib/periods";
 import { remainingMonths2027 } from "@/lib/resolutions/savings";
 
 export const metadata: Metadata = {
@@ -11,16 +16,35 @@ export const metadata: Metadata = {
 
 export default function HeutePage() {
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold tracking-tight">Heute</h1>
+    <section className="flex flex-col gap-6 pb-20">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-3xl font-bold tracking-tight">Heute</h1>
+        <p className="text-muted-foreground">Tipp auf einen Vorsatz, wenn du ihn gemacht hast.</p>
+      </div>
       <Suspense fallback={<p className="text-muted-foreground">Einen Moment …</p>}>
-        <Resolutions />
+        <Today />
       </Suspense>
     </section>
   );
 }
 
-async function Resolutions() {
-  const resolutions = await getActiveResolutions();
-  return <ResolutionList resolutions={resolutions} remainingMonths={remainingMonths2027()} />;
+async function Today() {
+  const { today, items } = await getTodayItems();
+  if (items.length === 0) return <EmptyState />;
+
+  return (
+    <>
+      {today < YEAR_START && (
+        <p className="rounded-xl bg-muted p-4 text-sm">
+          <strong>Aufwärmrunde:</strong> Probier die Check-ins ruhig schon aus. Richtig los geht&apos;s
+          am {formatDateCh(YEAR_START)}.
+        </p>
+      )}
+      <TodayBoard items={items} remainingMonths={remainingMonths2027()} />
+      <Link href="/mein-2027" className={buttonVariants({ variant: "outline", className: "h-12 text-base" })}>
+        <Plus aria-hidden />
+        Neuer Vorsatz
+      </Link>
+    </>
+  );
 }
