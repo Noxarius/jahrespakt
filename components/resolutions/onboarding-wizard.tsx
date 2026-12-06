@@ -1,0 +1,183 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ChevronLeft, PartyPopper } from "lucide-react";
+
+import { createResolution } from "@/app/(app)/actions/resolutions";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { describeStep } from "@/lib/resolutions/describe";
+import type { ResolutionTemplate } from "@/lib/resolutions/templates";
+import type { ResolutionDraft } from "@/lib/resolutions/types";
+import type { ResolutionFormState } from "@/lib/validation/resolution";
+
+import { parseChfInput, ResolutionFields } from "./resolution-fields";
+import { TemplatePicker } from "./template-picker";
+
+const initialState: ResolutionFormState = { status: "idle", message: "" };
+
+const EMPTY_DRAFT: ResolutionDraft = {
+  title: "",
+  category: "andere",
+  kind: "habit",
+  cadence: "weekly",
+  target: 3,
+  savingsTarget: "",
+};
+
+function draftFromTemplate(template: ResolutionTemplate): ResolutionDraft {
+  return {
+    title: template.makeTitle(template.target, template.cadence),
+    category: template.category,
+    kind: template.kind,
+    cadence: template.cadence,
+    target: template.kind === "habit" ? template.target : 1,
+    savingsTarget: template.kind === "savings" ? String(template.target) : "",
+  };
+}
+
+// "Mein 2027": 1) pick a template or start blank, 2) set step and goal, 3) done.
+export function OnboardingWizard({
+  onRestart,
+  remainingMonths,
+}: {
+  onRestart: () => void;
+  remainingMonths: number;
+}) {
+  const [state, formAction, pending] = useActionState(createResolution, initialState);
+  const [chosenStep, setChosenStep] = useState<1 | 2>(1);
+  const [template, setTemplate] = useState<ResolutionTemplate | null>(null);
+  const [titleTouched, setTitleTouched] = useState(false);
+  const [draft, setDraft] = useState<ResolutionDraft>(EMPTY_DRAFT);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  const step = state.status === "success" ? 3 : chosenStep;
+
+  // On screen changes (not on page load) move focus and scroll to the heading.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    headingRef.current?.focus();
+  }, [step]);
+
+  function start(nextTemplate: ResolutionTemplate | null) {
+    setTemplate(nextTemplate);
+    setTitleTouched(false);
+    setDraft(nextTemplate ? draftFromTemplate(nextTemplate) : EMPTY_DRAFT);
+    setChosenStep(2);
+  }
+
+  // Keeps a template's title in sync with the goal until the user edits it.
+  function update(patch: Partial<ResolutionDraft>) {
+    const touched = titleTouched || patch.title !== undefined;
+    const next = { ...draft, ...patch };
+    if (template && !touched) {
+      const n = next.kind === "savings" ? parseChfInput(next.savingsTarget) : next.target;
+      if (n) next.title = template.makeTitle(n, next.cadence);
+    }
+    if (patch.title !== undefined) setTitleTouched(true);
+    setDraft(next);
+  }
+
+  const headingClass = "text-3xl font-bold tracking-tight outline-none";
+  const progress = (
+    <p className="text-sm font-medium text-muted-foreground">Schritt {step} von 3</p>
+  );
+
+  if (step === 3) {
+    const savings = parseChfInput(draft.savingsTarget);
+    return (
+      <div className="flex flex-col gap-6">
+        {progress}
+        <div className="flex flex-col items-start gap-3">
+          <PartyPopper className="size-10 text-amber-500" aria-hidden />
+          <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
+            Geschafft!
+          </h1>
+          <p className="text-lg">
+            «{state.message}» ist dein Vorsatz für 2027.
+          </p>
+          <p className="text-muted-foreground">
+            Dein Schritt:{" "}
+            {describeStep({
+              kind: draft.kind,
+              cadence: draft.kind === "savings" ? "monthly" : draft.cadence,
+              target_per_period: draft.target,
+              savings_target_chf: savings,
+            }, remainingMonths)}
+          </p>
+        </div>
+        <div className="flex flex-col gap-3">
+          <Link href="/heute" className={buttonVariants({ className: "h-12 text-base" })}>
+            Zu Heute
+          </Link>
+          <Button type="button" variant="outline" className="h-12 text-base" onClick={onRestart}>
+            Noch einen Vorsatz
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 1) {
+    return (
+      <div className="flex flex-col gap-6">
+        {progress}
+        <div className="flex flex-col gap-2">
+          <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
+            Mein 2027
+          </h1>
+          <p className="text-muted-foreground">
+            Was packst du an? Wähl eine Vorlage – du kannst alles noch anpassen.
+          </p>
+        </div>
+        <TemplatePicker onPick={start} onCustom={() => start(null)} remainingMonths={remainingMonths} />
+      </div>
+    );
+  }
+
+  return (
+    <form action={formAction} className="flex flex-col gap-6" noValidate>
+      <div className="flex items-center justify-between">
+        {progress}
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-10 px-2"
+          onClick={() => setChosenStep(1)}
+        >
+          <ChevronLeft aria-hidden />
+          Zurück
+        </Button>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
+          {template ? "Dein Schritt" : "Dein eigener Vorsatz"}
+        </h1>
+        <p className="text-muted-foreground">
+          Klein anfangen zählt: Lieber ein Ziel, das du auch in einer stressigen Woche schaffst.
+        </p>
+      </div>
+      <ResolutionFields
+        draft={draft}
+        onChange={update}
+        fieldErrors={state.fieldErrors}
+        showCategory={!template && draft.kind === "habit"}
+        canChangeKind={!template}
+        remainingMonths={remainingMonths}
+      />
+      {state.status === "error" && (
+        <p role="alert" className="text-sm text-destructive">
+          {state.message}
+        </p>
+      )}
+      <Button type="submit" disabled={pending} className="h-12 text-base">
+        {pending ? "Wird gespeichert …" : "Vorsatz speichern"}
+      </Button>
+    </form>
+  );
+}

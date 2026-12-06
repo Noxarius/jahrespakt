@@ -1,0 +1,52 @@
+export const CATEGORIES = [
+  "sport",
+  "gesundheit",
+  "geld",
+  "lernen",
+  "digital",
+  "sozial",
+  "andere",
+] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export const KINDS = ["habit", "savings"] as const;
+export type Kind = (typeof KINDS)[number];
+
+export const CADENCES = ["weekly", "monthly"] as const;
+export type Cadence = (typeof CADENCES)[number];
+
+export const CATEGORY_LABELS: Record<Category, string> = {
+  sport: "Sport",
+  gesundheit: "Gesundheit",
+  geld: "Geld",
+  lernen: "Lernen",
+  digital: "Digital",
+  sozial: "Sozial",
+  andere: "Anderes",
+};
+
+export const MAX_TARGET: Record<Cadence, number> = { weekly: 7, monthly: 31 };
+export const MAX_SAVINGS_CHF = 1_000_000;
+export const MAX_TITLE_LENGTH = 80;
+
+export type Resolution = {
+  id: string;
+  title: string;
+  category: Category;
+  kind: Kind;
+  cadence: Cadence;
+  target_per_period: number | null;
+  savings_target_chf: number | null;
+  start_date: string;
+  status: "active" | "archived";
+};
+
+// Editable values shared by the onboarding wizard and the edit form.
+export type ResolutionDraft = {
+  title: string;
+  category: Category;
+  kind: Kind;
+  cadence: Cadence;
+  target: number;
+  savingsTarget: string;
+};
