@@ -16,7 +16,7 @@ function Summary({ resolution, stats }: { resolution: Resolution; stats: YearSta
     return (
       <>
         <p className="text-sm">
-          <span className="font-semibold">{formatChf(stats.saved)}</span> von {formatChf(stats.goal)}{" "}
+          <span className="font-semibold text-amber-glow">{formatChf(stats.saved)}</span> von {formatChf(stats.goal)}{" "}
           gespart · {percent} %
         </p>
         <ProgressBar value={stats.saved} max={stats.goal} label={`${percent} % des Sparziels`} />
@@ -36,7 +36,7 @@ function Summary({ resolution, stats }: { resolution: Resolution; stats: YearSta
   return (
     <>
       <p className="text-sm">
-        <span className="font-semibold">{stats.done}</span> von {stats.counted}{" "}
+        <span className="font-title text-2xl text-amber-glow">{stats.done}</span> von {stats.counted}{" "}
         {periodWord(resolution.cadence, stats.counted)} geschafft
       </p>
       <ProgressBar
@@ -50,15 +50,15 @@ function Summary({ resolution, stats }: { resolution: Resolution; stats: YearSta
 
 export function YearCard({ resolution, stats }: { resolution: Resolution; stats: YearStats }) {
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border bg-background p-4">
+    <article className="glass flex flex-col gap-3 rounded-3xl p-5">
       <h2 className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/35 text-amber-glow">
           <CategoryIcon category={resolution.category} className="size-5" />
         </span>
-        <span className="font-medium break-words">{resolution.title}</span>
+        <span className="font-title text-2xl leading-tight break-words">{resolution.title}</span>
       </h2>
       <Summary resolution={resolution} stats={stats} />
-      <p className="text-sm text-muted-foreground">{encouragement(stats, resolution.cadence)}</p>
+      <p className="font-title text-lg text-cream/80">{encouragement(stats, resolution.cadence)}</p>
     </article>
   );
 }

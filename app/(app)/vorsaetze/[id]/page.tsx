@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function EditResolutionPage({ params }: PageProps<"/vorsaetze/[id]">) {
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold tracking-tight">Vorsatz bearbeiten</h1>
+      <h1 className="animate-rise font-title text-5xl">Vorsatz bearbeiten</h1>
       <Suspense fallback={<p className="text-muted-foreground">Einen Moment …</p>}>
         <EditResolution params={params} />
       </Suspense>

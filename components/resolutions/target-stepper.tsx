@@ -20,7 +20,7 @@ export function TargetStepper({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span id="target-label" className="text-sm font-medium">
+      <span id="target-label" className="label-caps text-cream/80">
         Wie oft?
       </span>
       <div className="flex items-center gap-4" role="group" aria-labelledby="target-label">
@@ -34,7 +34,7 @@ export function TargetStepper({
         >
           <Minus className="size-5" aria-hidden />
         </Button>
-        <output aria-live="polite" className="min-w-28 text-center text-lg font-semibold">
+        <output aria-live="polite" className="min-w-32 text-center font-title text-3xl text-amber-glow">
           {value}× {unit}
         </output>
         <Button

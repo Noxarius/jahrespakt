@@ -31,8 +31,8 @@ export function LoginForm({ params }: { params: URLSearchParams | null }) {
 
   if (state.status === "success") {
     return (
-      <div role="status" className="flex items-start gap-3 rounded-xl border bg-background p-4 text-base">
-        <MailCheck className="mt-0.5 size-5 shrink-0 text-emerald-600" aria-hidden />
+      <div role="status" className="glass flex items-start gap-3 rounded-2xl p-4 text-base">
+        <MailCheck className="mt-0.5 size-5 shrink-0 text-amber-glow" aria-hidden />
         <div className="flex flex-col gap-1">
           <p>{state.message}</p>
           <p className="text-sm text-muted-foreground">
@@ -54,7 +54,7 @@ export function LoginForm({ params }: { params: URLSearchParams | null }) {
           className={
             notice.tone === "error"
               ? "rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-              : "rounded-lg border bg-muted p-3 text-sm"
+              : "rounded-xl border border-amber-glow/30 bg-amber-glow/10 p-3 text-sm"
           }
         >
           {notice.text}
@@ -71,9 +71,9 @@ export function LoginForm({ params }: { params: URLSearchParams | null }) {
         required
         aria-invalid={hasError || undefined}
         aria-describedby="login-message"
-        className="h-12 bg-background px-4 text-base md:text-base"
+        className="h-12 bg-night/60 px-4 text-base md:text-base"
       />
-      <Button type="submit" disabled={pending} className="h-12 px-6 text-base">
+      <Button type="submit" disabled={pending} className="h-12 px-6 text-base font-semibold shadow-[0_0_24px_rgb(255_181_71/0.35)]">
         {pending ? "Link wird gesendet …" : "Login-Link senden"}
       </Button>
       <p

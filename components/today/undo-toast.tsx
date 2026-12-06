@@ -17,13 +17,13 @@ export function UndoToast({ toast, onClose }: { toast: Toast | null; onClose: ()
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       {toast && (
-        <div className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl bg-foreground px-4 py-3 text-background shadow-lg">
+        <div className="animate-rise pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-amber-glow/30 bg-night/90 px-4 py-3 text-cream shadow-[0_10px_40px_-10px_rgb(255_181_71/0.4)] backdrop-blur-xl">
           <span className="flex-1 text-sm">{toast.message}</span>
           {toast.onUndo && (
             <Button
               type="button"
               variant="ghost"
-              className="h-10 px-3 text-sm font-semibold text-background hover:bg-background/15 hover:text-background"
+              className="label-caps h-10 px-3 text-amber-glow hover:bg-amber-glow/15 hover:text-amber-glow"
               onClick={() => {
                 toast.onUndo?.();
                 onClose();
