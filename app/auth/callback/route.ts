@@ -21,12 +21,20 @@ export async function GET(request: NextRequest) {
         : await supabase.auth.exchangeCodeForSession(parsed.data.code);
 
     if (!error) {
-      return redirectTo(request, "/heute");
+      return redirectTo(request, await startPath(supabase));
     }
     console.error("auth callback failed", error.code, error.message);
   }
 
   return redirectTo(request, "/login", "fehler=link");
+}
+
+// New users without any resolution start with the onboarding.
+async function startPath(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { count, error } = await supabase
+    .from("resolutions")
+    .select("id", { count: "exact", head: true });
+  return !error && count === 0 ? "/mein-2027" : "/heute";
 }
 
 function redirectTo(request: NextRequest, pathname: string, search = "") {

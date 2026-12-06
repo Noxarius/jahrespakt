@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { requireUser } from "@/lib/auth";
+import { ResolutionList } from "@/components/resolutions/resolution-list";
+import { getActiveResolutions } from "@/lib/resolutions/queries";
+import { remainingMonths2027 } from "@/lib/resolutions/savings";
 
 export const metadata: Metadata = {
   title: "Heute – Jahrespakt",
@@ -9,21 +11,16 @@ export const metadata: Metadata = {
 
 export default function HeutePage() {
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold tracking-tight">Heute</h1>
       <Suspense fallback={<p className="text-muted-foreground">Einen Moment …</p>}>
-        <SignedInAs />
+        <Resolutions />
       </Suspense>
     </section>
   );
 }
 
-async function SignedInAs() {
-  const user = await requireUser();
-  return (
-    <p className="text-muted-foreground">
-      Du bist angemeldet{user.email ? ` als ${user.email}` : ""}. Hier
-      erscheinen bald deine Vorsätze.
-    </p>
-  );
+async function Resolutions() {
+  const resolutions = await getActiveResolutions();
+  return <ResolutionList resolutions={resolutions} remainingMonths={remainingMonths2027()} />;
 }
