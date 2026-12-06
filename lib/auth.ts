@@ -36,9 +36,11 @@ export function getSiteUrl() {
     return `https://${branchUrl}`;
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  // SITE_URL is server-only. NEXT_PUBLIC_SITE_URL is the old name, kept as
+  // a fallback until it is removed from all environments.
+  const siteUrl = process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL;
   if (!siteUrl) {
-    throw new Error("Missing NEXT_PUBLIC_SITE_URL (see .env.example).");
+    throw new Error("Missing SITE_URL (see .env.example).");
   }
   return siteUrl.replace(/\/+$/, "");
 }
