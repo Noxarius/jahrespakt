@@ -23,7 +23,7 @@ export async function createClient() {
           }
         } catch {
           // Called from a Server Component, where cookies are read-only.
-          // Safe to ignore once session refresh runs in the proxy (Phase 2).
+          // Safe to ignore: proxy.ts refreshes the session on every request.
         }
       },
     },

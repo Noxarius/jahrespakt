@@ -1,15 +1,9 @@
 import { z } from "zod";
 
+import { emailSchema } from "./email";
+
 export const waitlistSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(
-      z
-        .email({ error: "Bitte gib eine gültige E-Mail-Adresse ein." })
-        .max(254, { error: "Diese E-Mail-Adresse ist zu lang." }),
-    ),
+  email: emailSchema,
 });
 
 export type WaitlistState = {
