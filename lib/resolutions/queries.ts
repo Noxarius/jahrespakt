@@ -36,3 +36,16 @@ export async function getResolution(id: string): Promise<Resolution | null> {
   if (error) throw new Error(`Could not load resolution: ${error.message}`);
   return data as Resolution | null;
 }
+
+export async function getArchivedResolutions(): Promise<Resolution[]> {
+  await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("resolutions")
+    .select(COLUMNS)
+    .eq("status", "archived")
+    .order("created_at", { ascending: true });
+
+  if (error) throw new Error(`Could not load archived resolutions: ${error.message}`);
+  return (data ?? []) as Resolution[];
+}

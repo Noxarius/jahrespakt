@@ -1,4 +1,4 @@
-import { periodStart, periodStartsBetween, YEAR_END } from "@/lib/periods";
+import { periodStart, periodStartsBetween, YEAR_END, YEAR_START } from "@/lib/periods";
 import type { Resolution } from "@/lib/resolutions/types";
 
 export type CheckinRow = {
@@ -81,4 +81,29 @@ export function encouragement(stats: YearStats, cadence: Resolution["cadence"]) 
   if (ratio >= 0.8) return "Stark – du ziehst richtig durch!";
   if (ratio >= 0.5) return "Gut unterwegs – bleib dran!";
   return `Jede neue ${unit} ist ein frischer Start.`;
+}
+
+export type PeriodState = "reached" | "open" | "current" | "future" | "inactive";
+
+export type PeriodCell = { start: string; state: PeriodState; count: number };
+
+// One cell per period of 2027 for the star map. "open" = past and not
+// reached (shown neutral, never as failure); "inactive" = before the start.
+export function periodCells(resolution: Resolution, checkins: CheckinRow[], today: string): PeriodCell[] {
+  const target = resolution.target_per_period ?? 1;
+  const counts = new Map(
+    checkins.filter((c) => c.resolution_id === resolution.id).map((c) => [c.period_start, c.count]),
+  );
+  const current = periodStart(today, resolution.cadence);
+  const first = periodStart(resolution.start_date, resolution.cadence);
+  return periodStartsBetween(YEAR_START, YEAR_END, resolution.cadence).map((start) => {
+    const count = counts.get(start) ?? 0;
+    let state: PeriodState;
+    if (count >= target) state = "reached";
+    else if (start < first) state = "inactive";
+    else if (start === current) state = "current";
+    else if (start > current) state = "future";
+    else state = "open";
+    return { start, state, count };
+  });
 }

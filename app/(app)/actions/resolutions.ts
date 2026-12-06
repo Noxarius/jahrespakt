@@ -65,7 +65,7 @@ export async function updateResolution(
   }
 
   revalidatePath("/heute");
-  redirect("/heute");
+  redirect(`/vorsaetze/${id.data}`);
 }
 
 export async function archiveResolution(formData: FormData) {
@@ -86,4 +86,25 @@ export async function archiveResolution(formData: FormData) {
 
   revalidatePath("/heute");
   redirect("/heute");
+}
+
+export async function restoreResolution(formData: FormData) {
+  await requireUser();
+  const id = resolutionIdSchema.safeParse(formData.get("id"));
+  if (!id.success) return;
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("resolutions")
+    .update({ status: "active" })
+    .eq("id", id.data)
+    .eq("status", "archived");
+
+  if (error) {
+    console.error("restore resolution failed", error.code, error.message);
+    throw new Error("Wiederherstellen fehlgeschlagen.");
+  }
+
+  revalidatePath("/heute");
+  revalidatePath("/2027");
 }

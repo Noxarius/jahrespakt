@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { CardSkeleton } from "@/components/app/card-skeleton";
 import { EmptyState } from "@/components/resolutions/empty-state";
+import { ArchiveList } from "@/components/year/archive-list";
 import { YearCard } from "@/components/year/year-card";
-import { yearStats } from "@/lib/checkins/progress";
+import { periodCells, yearStats } from "@/lib/checkins/progress";
 import { getYearData } from "@/lib/checkins/queries";
+import { formatChf } from "@/lib/format";
+import { getArchivedResolutions } from "@/lib/resolutions/queries";
 
 export const metadata: Metadata = {
   title: "Mein 2027 im Überblick – Jahrespakt",
@@ -14,12 +18,13 @@ export default function YearPage() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
+        <p className="label-caps text-amber-glow">Jahresübersicht</p>
         <h1 className="animate-rise font-title text-5xl">Dein 2027</h1>
         <p className="text-muted-foreground">
-          Jede geschaffte Woche zählt – verpasste ziehen nichts ab.
+          Jeder Stern ist eine geschaffte Etappe. Verpasste ziehen nichts ab – sie bleiben einfach dunkel.
         </p>
       </div>
-      <Suspense fallback={<p className="text-muted-foreground">Einen Moment …</p>}>
+      <Suspense fallback={<CardSkeleton />}>
         <Overview />
       </Suspense>
     </section>
@@ -27,16 +32,47 @@ export default function YearPage() {
 }
 
 async function Overview() {
-  const { today, resolutions, checkins } = await getYearData();
-  if (resolutions.length === 0) return <EmptyState />;
+  const [{ today, resolutions, checkins }, archived] = await Promise.all([
+    getYearData(),
+    getArchivedResolutions(),
+  ]);
+  if (resolutions.length === 0) {
+    return (
+      <>
+        <EmptyState />
+        <ArchiveList resolutions={archived} />
+      </>
+    );
+  }
+
+  const stats = resolutions.map((r) => yearStats(r, checkins, today));
+  const stars = stats.reduce((n, s) => n + (s.kind === "habit" ? s.done : 0), 0);
+  const saved = stats.reduce((n, s) => n + (s.kind === "savings" ? s.saved : 0), 0);
 
   return (
-    <ul className="flex flex-col gap-3">
-      {resolutions.map((resolution) => (
-        <li key={resolution.id}>
-          <YearCard resolution={resolution} stats={yearStats(resolution, checkins, today)} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <div className="glass grid grid-cols-2 divide-x divide-cream/10 rounded-3xl py-4 text-center">
+        <div className="flex flex-col gap-1 px-3">
+          <span className="font-title text-4xl text-amber-glow">{stars}</span>
+          <span className="label-caps text-cream/70">{stars === 1 ? "Stern" : "Sterne"} gesammelt</span>
+        </div>
+        <div className="flex flex-col gap-1 px-3">
+          <span className="font-title text-4xl text-amber-glow">{formatChf(saved).replace("CHF ", "")}</span>
+          <span className="label-caps text-cream/70">CHF gespart</span>
+        </div>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {resolutions.map((resolution, i) => (
+          <li key={resolution.id}>
+            <YearCard
+              resolution={resolution}
+              stats={stats[i]}
+              cells={resolution.kind === "habit" ? periodCells(resolution, checkins, today) : undefined}
+            />
+          </li>
+        ))}
+      </ul>
+      <ArchiveList resolutions={archived} />
+    </>
   );
 }

@@ -54,7 +54,7 @@ export function EditResolutionForm({
         <Button type="submit" disabled={pending} className="h-12 text-base">
           {pending ? "Wird gespeichert …" : "Änderungen speichern"}
         </Button>
-        <Link href="/heute" className={buttonVariants({ variant: "ghost", className: "h-12 text-base" })}>
+        <Link href={`/vorsaetze/${resolution.id}`} className={buttonVariants({ variant: "ghost", className: "h-12 text-base" })}>
           Abbrechen
         </Link>
       </div>

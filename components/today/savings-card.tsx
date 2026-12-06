@@ -10,36 +10,34 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { TodayItem } from "@/lib/checkins/queries";
 import { formatChf } from "@/lib/format";
+import { monthName } from "@/lib/periods";
 import { monthlySavingsAmount } from "@/lib/resolutions/savings";
 import { cn } from "@/lib/utils";
 import type { DepositState } from "@/lib/validation/checkin";
 
-import { EditLink } from "./edit-link";
+import { DetailLink } from "./detail-link";
 import { ProgressBar } from "./progress-bar";
 import type { Toast } from "./undo-toast";
 
 const initialState: DepositState = { status: "idle", message: "" };
 
-function monthName(periodStart: string) {
-  return new Intl.DateTimeFormat("de-CH", { month: "long", timeZone: "UTC" }).format(
-    new Date(`${periodStart}T00:00:00Z`),
-  );
-}
-
 // Tap opens a field for this month's deposit (one per month, can be changed).
 export function SavingsCard({
   item,
+  saved,
   remainingMonths,
+  onSaved,
   onToast,
 }: {
   item: TodayItem;
+  saved: number;
   remainingMonths: number;
+  onSaved: (amount: number) => void;
   onToast: (toast: Omit<Toast, "id">) => void;
 }) {
   const { resolution, periodStart } = item;
   const step = monthlySavingsAmount(Number(resolution.savings_target_chf ?? 0), remainingMonths);
   const month = monthName(periodStart);
-  const [saved, setSaved] = useState(item.amountChf);
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
@@ -47,9 +45,14 @@ export function SavingsCard({
     async (prev: DepositState, formData: FormData) => {
       const result = await saveDeposit(prev, formData);
       if (result.status === "success" && result.amount !== undefined) {
-        setSaved(result.amount);
+        onSaved(result.amount);
         setOpen(false);
-        onToast({ message: `✓ ${formatChf(result.amount)} für ${month} gespeichert` });
+        onToast({
+          message:
+            result.amount > 0
+              ? `✓ ${formatChf(result.amount)} für ${month} gespeichert`
+              : `Einzahlung für ${month} entfernt`,
+        });
       }
       if (result.status === "stale") router.refresh();
       return result;
@@ -71,6 +74,7 @@ export function SavingsCard({
         <form action={formAction} className="flex flex-col gap-3 p-4 pr-14" noValidate>
           <input type="hidden" name="resolutionId" value={resolution.id} />
           <input type="hidden" name="periodStart" value={periodStart} />
+          <input type="hidden" name="expectCurrent" value="1" />
           <Label htmlFor={inputId}>Einzahlung im {month} (CHF)</Label>
           <Input
             id={inputId}
@@ -98,6 +102,18 @@ export function SavingsCard({
               Abbrechen
             </Button>
           </div>
+          {saved > 0 && (
+            <Button
+              type="submit"
+              name="intent"
+              value="clear"
+              variant="ghost"
+              disabled={pending}
+              className="h-11 self-start px-2 text-sm text-cream/70 hover:text-destructive"
+            >
+              Einzahlung entfernen
+            </Button>
+          )}
         </form>
       ) : (
         <button
@@ -122,7 +138,7 @@ export function SavingsCard({
           </span>
         </button>
       )}
-      <EditLink id={resolution.id} title={resolution.title} />
+      <DetailLink id={resolution.id} title={resolution.title} />
     </div>
   );
 }

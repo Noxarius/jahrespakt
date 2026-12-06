@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MailCheck } from "lucide-react";
 
@@ -28,8 +28,10 @@ function noticeFromParams(params: URLSearchParams | null) {
 // Rendered with params={null} as the Suspense fallback.
 export function LoginForm({ params }: { params: URLSearchParams | null }) {
   const [state, formAction, pending] = useActionState(sendMagicLink, initialState);
+  // Lets the user go back to the form (e.g. after a typo in the address).
+  const [dismissed, setDismissed] = useState<LoginState | null>(null);
 
-  if (state.status === "success") {
+  if (state.status === "success" && state !== dismissed) {
     return (
       <div role="status" className="glass flex items-start gap-3 rounded-2xl p-4 text-base">
         <MailCheck className="mt-0.5 size-5 shrink-0 text-amber-glow" aria-hidden />
@@ -38,12 +40,19 @@ export function LoginForm({ params }: { params: URLSearchParams | null }) {
           <p className="text-sm text-muted-foreground">
             Der Link ist eine Stunde gültig. Nichts angekommen? Schau im Spam-Ordner nach.
           </p>
+          <button
+            type="button"
+            onClick={() => setDismissed(state)}
+            className="mt-1 self-start text-sm text-amber-glow underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            Andere Adresse verwenden
+          </button>
         </div>
       </div>
     );
   }
 
-  const hasError = state.status === "error";
+  const hasError = state.status === "error" && state !== dismissed;
   const notice = noticeFromParams(params);
 
   return (

@@ -3,36 +3,66 @@
 import { revalidatePath } from "next/cache";
 
 import { requireUser } from "@/lib/auth";
-import { periodStart, todayZurich } from "@/lib/periods";
+import { firstEditablePeriod, isValidPeriodStart, periodStart, todayZurich } from "@/lib/periods";
+import type { Cadence } from "@/lib/resolutions/types";
 import { createClient } from "@/lib/supabase/server";
 import {
-  checkinSchema,
+  adjustSchema,
   depositSchema,
   type CheckinResult,
   type DepositState,
 } from "@/lib/validation/checkin";
 
-function currentPeriodStarts(today = todayZurich()) {
-  return [periodStart(today, "weekly"), periodStart(today, "monthly")];
+type EditCheck = { ok: true; cadence: Cadence } | { ok: false; stale: boolean };
+
+// A period may be changed from the resolution's first period up to the
+// current one (never in the future). `expectCurrent` protects the one-tap
+// card: if a new period began while the page was open, it reports "stale"
+// instead of silently counting into the previous period.
+async function checkEditable(
+  resolutionId: string,
+  start: string,
+  kind: "habit" | "savings",
+  expectCurrent: boolean,
+): Promise<EditCheck> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("resolutions")
+    .select("cadence, kind, start_date, status")
+    .eq("id", resolutionId)
+    .maybeSingle();
+  if (!data || data.status !== "active" || data.kind !== kind) return { ok: false, stale: false };
+
+  const cadence = (kind === "savings" ? "monthly" : data.cadence) as Cadence;
+  const today = todayZurich();
+  const current = periodStart(today, cadence);
+  if (expectCurrent && start !== current) return { ok: false, stale: true };
+  if (!isValidPeriodStart(start, cadence)) return { ok: false, stale: false };
+  if (start > current || start < firstEditablePeriod(data.start_date, today, cadence)) {
+    return { ok: false, stale: false };
+  }
+  return { ok: true, cadence };
 }
 
-// Current and previous periods: undo still works right after midnight.
-function undoablePeriodStarts(today = todayZurich()) {
-  const current = currentPeriodStarts(today);
-  const previous = (["weekly", "monthly"] as const).map((cadence) => {
-    const prevDay = new Date(`${periodStart(today, cadence)}T00:00:00Z`);
-    prevDay.setUTCDate(prevDay.getUTCDate() - 1);
-    return periodStart(prevDay.toISOString().slice(0, 10), cadence);
-  });
-  return [...current, ...previous];
-}
+// +1 or -1 check-in for one period. Progress can always be added or removed.
+export async function adjustCheckin(
+  resolutionId: string,
+  start: string,
+  delta: 1 | -1,
+  expectCurrent = false,
+): Promise<CheckinResult> {
+  await requireUser();
+  const parsed = adjustSchema.safeParse({ resolutionId, periodStart: start, delta });
+  if (!parsed.success) return { status: "error" };
 
-async function adjust(resolutionId: string, start: string, delta: 1 | -1): Promise<CheckinResult> {
+  const check = await checkEditable(parsed.data.resolutionId, parsed.data.periodStart, "habit", expectCurrent);
+  if (!check.ok) return { status: check.stale ? "stale" : "error" };
+
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("adjust_checkin", {
-    p_resolution_id: resolutionId,
-    p_period_start: start,
-    p_delta: delta,
+    p_resolution_id: parsed.data.resolutionId,
+    p_period_start: parsed.data.periodStart,
+    p_delta: parsed.data.delta,
   });
   if (error) {
     console.error("adjust checkin failed", error.code, error.message);
@@ -42,40 +72,32 @@ async function adjust(resolutionId: string, start: string, delta: 1 | -1): Promi
   return { status: "ok", count: Number(data) };
 }
 
-// +1 for the current period. The period comes from the rendered page and
-// must still be current; otherwise the page is stale (e.g. a new week began).
-export async function checkIn(resolutionId: string, start: string): Promise<CheckinResult> {
-  await requireUser();
-  const parsed = checkinSchema.safeParse({ resolutionId, periodStart: start });
-  if (!parsed.success) return { status: "error" };
-  if (!currentPeriodStarts().includes(parsed.data.periodStart)) return { status: "stale" };
-  return adjust(parsed.data.resolutionId, parsed.data.periodStart, 1);
-}
-
-export async function undoCheckIn(resolutionId: string, start: string): Promise<CheckinResult> {
-  await requireUser();
-  const parsed = checkinSchema.safeParse({ resolutionId, periodStart: start });
-  if (!parsed.success || !undoablePeriodStarts().includes(parsed.data.periodStart)) {
-    return { status: "error" };
-  }
-  return adjust(parsed.data.resolutionId, parsed.data.periodStart, -1);
-}
-
+// Sets (or clears with 0 / intent=clear) the deposit of one month.
 export async function saveDeposit(
   _prevState: DepositState,
   formData: FormData,
 ): Promise<DepositState> {
   await requireUser();
+  const clear = formData.get("intent") === "clear";
   const parsed = depositSchema.safeParse({
     resolutionId: formData.get("resolutionId"),
     periodStart: formData.get("periodStart"),
-    amount: formData.get("amount"),
+    amount: clear ? "0" : formData.get("amount"),
   });
   if (!parsed.success) {
     return { status: "error", message: parsed.error.issues[0]?.message ?? "Bitte prüfe den Betrag." };
   }
-  if (parsed.data.periodStart !== periodStart(todayZurich(), "monthly")) {
-    return { status: "stale", message: "Ein neuer Monat hat begonnen – lade die Seite kurz neu." };
+
+  const check = await checkEditable(
+    parsed.data.resolutionId,
+    parsed.data.periodStart,
+    "savings",
+    formData.get("expectCurrent") === "1",
+  );
+  if (!check.ok) {
+    return check.stale
+      ? { status: "stale", message: "Ein neuer Monat hat begonnen – lade die Seite kurz neu." }
+      : { status: "error", message: "Dieser Monat kann nicht geändert werden." };
   }
 
   const supabase = await createClient();
@@ -90,5 +112,6 @@ export async function saveDeposit(
   }
 
   revalidatePath("/2027");
-  return { status: "success", message: "Gespeichert!", amount: Number(data) };
+  const amount = Number(data);
+  return { status: "success", message: amount > 0 ? "Gespeichert!" : "Entfernt.", amount };
 }
