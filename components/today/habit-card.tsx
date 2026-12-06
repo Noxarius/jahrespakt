@@ -2,88 +2,94 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Minus } from "lucide-react";
 
-import { checkIn, undoCheckIn } from "@/app/(app)/actions/checkins";
+import { adjustCheckin } from "@/app/(app)/actions/checkins";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
 import type { TodayItem } from "@/lib/checkins/queries";
 import { periodLabel } from "@/lib/periods";
 import { cn } from "@/lib/utils";
 
-import { EditLink } from "./edit-link";
+import { DetailLink } from "./detail-link";
 import { Segments } from "./progress-bar";
 import { Sparks, type Burst } from "./sparks";
 import type { Toast } from "./undo-toast";
 
-function statusText(count: number, target: number, label: string) {
+function statusText(count: number, target: number, label: string, daysLeft: number) {
   if (count >= target) {
     const bonus = count - target;
     return `Geschafft ${label}! 🎉${bonus > 0 ? ` +${bonus} Bonus` : ""}`;
   }
-  if (count === 0) return `0 von ${target} ${label} – tipp für deinen Check-in`;
-  return `${count} von ${target} ${label}`;
+  const left = daysLeft === 1 ? "letzter Tag" : `noch ${daysLeft} Tage`;
+  return `${count} von ${target} ${label} · ${left}`;
 }
 
-// One tap = +1 for the current period. The count updates immediately;
-// server calls run one after another so an undo never overtakes its tap.
+// One tap = +1, the minus button = −1. Counts update at once; server calls
+// run in order so a correction never overtakes the tap before it.
 export function HabitCard({
   item,
+  count,
+  daysLeft,
+  onCount,
   onToast,
 }: {
   item: TodayItem;
+  count: number;
+  daysLeft: number;
+  onCount: (delta: number) => void;
   onToast: (toast: Omit<Toast, "id">) => void;
 }) {
   const { resolution, periodStart } = item;
   const target = resolution.target_per_period ?? 1;
   const label = periodLabel(resolution.cadence);
-  const [count, setCount] = useState(item.count);
+  const unit = resolution.cadence === "weekly" ? "Woche" : "Monat";
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const [bursts, setBursts] = useState<Burst[]>([]);
   const burstId = useRef(0);
   const router = useRouter();
 
-  function enqueue(task: () => Promise<void>) {
+  function send(delta: 1 | -1) {
+    onCount(delta);
+    const task = async () => {
+      const result = await adjustCheckin(resolution.id, periodStart, delta, true);
+      if (result.status === "ok") return;
+      onCount(-delta);
+      if (result.status === "stale") {
+        onToast({ message: "Eine neue Periode hat begonnen – wir laden kurz neu." });
+        router.refresh();
+      } else {
+        onToast({ message: "Das hat nicht geklappt. Versuch es bitte nochmals." });
+      }
+    };
     queue.current = queue.current.then(task, task);
   }
 
-  function undo() {
-    setCount((c) => Math.max(0, c - 1));
-    enqueue(async () => {
-      const result = await undoCheckIn(resolution.id, periodStart);
-      if (result.status !== "ok") {
-        setCount((c) => c + 1);
-        onToast({ message: "Rückgängig hat nicht geklappt. Versuch es nochmals." });
-      }
-    });
-  }
-
-  function sparkle(event: React.MouseEvent<HTMLButtonElement>) {
+  function sparkle(event: React.MouseEvent<HTMLElement>, big: boolean) {
     const rect = event.currentTarget.getBoundingClientRect();
     // Keyboard clicks have no pointer position: burst from the centre.
     const x = event.clientX ? event.clientX - rect.left : rect.width / 2;
     const y = event.clientY ? event.clientY - rect.top : rect.height / 2;
     const id = (burstId.current += 1);
-    setBursts((b) => [...b, { id, x, y }]);
-    setTimeout(() => setBursts((b) => b.filter((burst) => burst.id !== id)), 900);
+    setBursts((b) => [...b, { id, x, y, big }]);
+    setTimeout(() => setBursts((b) => b.filter((burst) => burst.id !== id)), 1100);
   }
 
-  function tap(event: React.MouseEvent<HTMLButtonElement>) {
-    sparkle(event);
+  function add(event: React.MouseEvent<HTMLButtonElement>) {
     const next = count + 1;
-    setCount(next);
-    navigator.vibrate?.(10);
-    onToast({ message: `✓ ${statusText(next, target, label)}`, onUndo: undo });
-
-    enqueue(async () => {
-      const result = await checkIn(resolution.id, periodStart);
-      if (result.status === "ok") return;
-      setCount((c) => Math.max(0, c - 1));
-      if (result.status === "stale") {
-        onToast({ message: "Eine neue Periode hat begonnen – wir laden kurz neu." });
-        router.refresh();
-      } else {
-        onToast({ message: "Check-in hat nicht geklappt. Versuch es nochmals." });
-      }
+    const reached = next === target;
+    sparkle(event, reached);
+    navigator.vibrate?.(reached ? [12, 60, 24] : 10);
+    send(1);
+    onToast({
+      message: reached ? `🎉 ${unit} geschafft: ${resolution.title}` : `✓ ${next} von ${target} ${label}`,
+      onUndo: () => send(-1),
     });
+  }
+
+  function remove() {
+    if (count <= 0) return;
+    send(-1);
+    onToast({ message: `−1 · jetzt ${count - 1} von ${target} ${label}`, onUndo: () => send(1) });
   }
 
   const done = count >= target;
@@ -97,9 +103,9 @@ export function HabitCard({
     >
       <button
         type="button"
-        onClick={tap}
-        aria-label={`${resolution.title}: ${count} von ${target} ${label}. Tippen für Check-in.`}
-        className="flex min-h-28 w-full flex-col gap-3 rounded-2xl p-4 pr-14 text-left outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] motion-safe:transition-transform"
+        onClick={add}
+        aria-label={`${resolution.title}: ${count} von ${target} ${label}. Tippen für einen Check-in.`}
+        className="flex min-h-28 w-full flex-col gap-3 rounded-3xl p-4 pr-14 pb-5 text-left outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] motion-safe:transition-transform"
       >
         <span className="flex items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/35 text-amber-glow">
@@ -108,12 +114,22 @@ export function HabitCard({
           <span className="font-title text-2xl leading-tight break-words">{resolution.title}</span>
         </span>
         <Segments value={count} target={target} label={`${count} von ${target} ${label}`} />
-        <span className={cn("text-sm", done ? "font-medium text-amber-glow" : "text-muted-foreground")}>
-          {statusText(count, target, label)}
+        <span className={cn("pr-10 text-sm", done ? "font-medium text-amber-glow" : "text-muted-foreground")}>
+          {statusText(count, target, label, daysLeft)}
         </span>
       </button>
+      {count > 0 && (
+        <button
+          type="button"
+          onClick={remove}
+          aria-label={`Einen Check-in bei «${resolution.title}» entfernen`}
+          className="absolute right-2 bottom-2 flex size-11 items-center justify-center rounded-full text-cream/55 transition-colors outline-none hover:bg-cream/10 hover:text-cream focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <Minus className="size-4" aria-hidden />
+        </button>
+      )}
       <Sparks bursts={bursts} />
-      <EditLink id={resolution.id} title={resolution.title} />
+      <DetailLink id={resolution.id} title={resolution.title} />
     </div>
   );
 }

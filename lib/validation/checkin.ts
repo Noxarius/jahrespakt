@@ -4,9 +4,10 @@ import { resolutionIdSchema } from "./resolution";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-export const checkinSchema = z.object({
+export const adjustSchema = z.object({
   resolutionId: resolutionIdSchema,
   periodStart: dateSchema,
+  delta: z.union([z.literal(1), z.literal(-1)]),
 });
 
 // Accepts "250", "1'250.50" or "1250,50"; 0 clears the month's deposit.

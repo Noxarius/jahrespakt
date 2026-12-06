@@ -2,7 +2,7 @@ import "server-only";
 
 import { requireUser } from "@/lib/auth";
 import { periodStart, todayZurich } from "@/lib/periods";
-import { getActiveResolutions } from "@/lib/resolutions/queries";
+import { getActiveResolutions, getResolution } from "@/lib/resolutions/queries";
 import type { Resolution } from "@/lib/resolutions/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -58,4 +58,13 @@ export async function getYearData() {
   const today = todayZurich();
   const checkins = await loadCheckins(resolutions.map((r) => r.id));
   return { today, resolutions, checkins };
+}
+
+// One resolution with all its check-ins, for the detail page.
+export async function getResolutionHistory(id: string) {
+  const resolution = await getResolution(id);
+  if (!resolution) return null;
+  const today = todayZurich();
+  const checkins = await loadCheckins([resolution.id]);
+  return { today, resolution, checkins };
 }

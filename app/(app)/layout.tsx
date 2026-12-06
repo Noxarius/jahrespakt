@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { AppHeader } from "@/components/app/app-header";
+import { BottomNav, BottomNavLinks } from "@/components/app/app-nav";
 
 export const metadata: Metadata = {
   robots: { index: false },
@@ -12,9 +14,12 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <AppHeader />
-      <main className="flex flex-1 flex-col px-5 py-8">
+      <main className="flex flex-1 flex-col px-5 pt-8 pb-32 sm:pb-12">
         <div className="mx-auto w-full max-w-2xl">{children}</div>
       </main>
+      <Suspense fallback={<BottomNavLinks pathname={null} />}>
+        <BottomNav />
+      </Suspense>
     </>
   );
 }

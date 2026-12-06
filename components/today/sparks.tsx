@@ -9,7 +9,16 @@ const SPARKS = Array.from({ length: 14 }, (_, i) => ({
   delay: (i % 5) * 18,
 }));
 
-export type Burst = { id: number; x: number; y: number };
+// Extra, wider ring of sparks when a period goal is reached.
+const BIG_SPARKS = Array.from({ length: 18 }, (_, i) => ({
+  angle: Math.round((360 / 18) * i + 10),
+  distance: 70 + ((i * 29) % 40),
+  size: i % 2 === 0 ? 4 : 6,
+  warm: i % 3 !== 0,
+  delay: 60 + (i % 6) * 25,
+}));
+
+export type Burst = { id: number; x: number; y: number; big?: boolean };
 
 export function Sparks({ bursts }: { bursts: Burst[] }) {
   return (
@@ -25,7 +34,7 @@ export function Sparks({ bursts }: { bursts: Burst[] }) {
               ["--distance" as string]: "0px",
             }}
           />
-          {SPARKS.map((s, i) => (
+          {(burst.big ? [...SPARKS, ...BIG_SPARKS] : SPARKS).map((s, i) => (
             <span
               key={i}
               className="absolute rounded-full"
@@ -34,7 +43,7 @@ export function Sparks({ bursts }: { bursts: Burst[] }) {
                 height: s.size,
                 background: s.warm ? "#ffb547" : "#fff4dc",
                 boxShadow: `0 0 8px ${s.warm ? "#ff9a3d" : "#fff4dc"}`,
-                animation: `spark 0.75s cubic-bezier(0.15, 0.7, 0.3, 1) ${s.delay}ms both`,
+                animation: `spark ${burst.big ? "1s" : "0.75s"} cubic-bezier(0.15, 0.7, 0.3, 1) ${s.delay}ms both`,
                 ["--angle" as string]: `${s.angle}deg`,
                 ["--distance" as string]: `-${s.distance}px`,
               }}
