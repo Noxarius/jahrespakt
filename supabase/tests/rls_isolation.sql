@@ -1,0 +1,101 @@
+-- RLS isolation check (Phase 2a). Run in the Supabase SQL Editor.
+-- Creates two temporary test users, writes data as user A and checks that
+-- user B and anonymous visitors cannot read or change it.
+-- Everything runs in one transaction and is rolled back: nothing is kept.
+-- Success: the final select returns "RLS-Test bestanden".
+-- Failure: an error "RLS FAIL: ..." names the broken check.
+
+begin;
+
+insert into auth.users (id, email, aud, role)
+values
+  ('00000000-0000-4000-a000-00000000000a', 'rls-test-a@example.invalid', 'authenticated', 'authenticated'),
+  ('00000000-0000-4000-a000-00000000000b', 'rls-test-b@example.invalid', 'authenticated', 'authenticated');
+
+do $$
+declare
+  user_a constant uuid := '00000000-0000-4000-a000-00000000000a';
+  user_b constant uuid := '00000000-0000-4000-a000-00000000000b';
+  res_a uuid;
+  n integer;
+begin
+  -- Trigger created both profiles.
+  select count(*) into n from public.profiles where id in (user_a, user_b);
+  if n <> 2 then raise exception 'RLS FAIL: signup trigger created % profiles, expected 2', n; end if;
+
+  -- ---------- act as user A ----------
+  perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+
+  insert into public.resolutions (title, category, kind, cadence, target_per_period)
+  values ('Test A: 2x pro Woche joggen', 'sport', 'habit', 'weekly', 2)
+  returning id into res_a;
+  insert into public.checkins (resolution_id, period_start, count) values (res_a, date '2027-01-04', 1);
+  insert into public.restarts (resolution_id) values (res_a);
+
+  select count(*) into n from public.resolutions;
+  if n <> 1 then raise exception 'RLS FAIL: user A sees % resolutions, expected 1', n; end if;
+
+  -- A must not be able to grant themselves premium.
+  begin
+    update public.profiles set is_premium = true where id = user_a;
+    raise exception 'RLS FAIL: user A could set is_premium';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- ---------- act as user B ----------
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object('sub', user_b, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+
+  select count(*) into n from public.profiles;
+  if n <> 1 then raise exception 'RLS FAIL: user B sees % profiles, expected 1 (own)', n; end if;
+  select count(*) into n from public.resolutions;
+  if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s resolutions', n; end if;
+  select count(*) into n from public.checkins;
+  if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s checkins', n; end if;
+  select count(*) into n from public.restarts;
+  if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s restarts', n; end if;
+
+  update public.resolutions set title = 'hacked' where id = res_a;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'RLS FAIL: user B updated A''s resolution'; end if;
+
+  delete from public.resolutions where id = res_a;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'RLS FAIL: user B deleted A''s resolution'; end if;
+
+  -- B must not attach a checkin to A's resolution (as A or as B).
+  begin
+    insert into public.checkins (resolution_id, user_id, period_start) values (res_a, user_a, date '2027-01-11');
+    raise exception 'RLS FAIL: user B inserted a checkin as user A';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.checkins (resolution_id, period_start) values (res_a, date '2027-01-11');
+    raise exception 'RLS FAIL: user B attached a checkin to A''s resolution';
+  exception when foreign_key_violation then null;
+  end;
+
+  -- ---------- anonymous visitor ----------
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  set local role anon;
+
+  begin
+    select count(*) into n from public.resolutions;
+    raise exception 'RLS FAIL: anon can read resolutions';
+  exception when insufficient_privilege then null;
+  end;
+
+  reset role;
+
+  -- A's data is untouched.
+  select count(*) into n from public.resolutions where id = res_a and title like 'Test A:%';
+  if n <> 1 then raise exception 'RLS FAIL: A''s resolution was changed'; end if;
+end;
+$$;
+
+select 'RLS-Test bestanden' as result;
+
+rollback;

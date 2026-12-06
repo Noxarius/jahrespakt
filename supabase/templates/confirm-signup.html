@@ -1,0 +1,23 @@
+<!--
+  Supabase -> Authentication -> Emails -> "Confirm signup" (first login of a new user)
+  Subject: Willkommen bei Jahrespakt – bestätige deine E-Mail
+-->
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #111;">
+  <h1 style="font-size: 22px; margin: 0 0 16px;">Willkommen bei Jahrespakt!</h1>
+  <p style="font-size: 16px; line-height: 1.5; margin: 0 0 24px;">
+    Schön, dass du dabei bist. Tipp auf den Button, um deine E-Mail-Adresse zu bestätigen und dich anzumelden.
+  </p>
+  <p style="margin: 0 0 24px;">
+    <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email"
+       style="display: inline-block; background: #111; color: #fff; text-decoration: none; font-size: 16px; font-weight: 600; padding: 14px 24px; border-radius: 10px;">
+      E-Mail bestätigen und loslegen
+    </a>
+  </p>
+  <p style="font-size: 14px; line-height: 1.5; color: #555; margin: 0 0 8px;">
+    Der Link ist eine Stunde gültig und funktioniert nur einmal.
+  </p>
+  <p style="font-size: 14px; line-height: 1.5; color: #555; margin: 0;">
+    Du hast dich nicht angemeldet? Dann kannst du diese E-Mail einfach ignorieren.
+  </p>
+  <p style="font-size: 14px; color: #555; margin: 24px 0 0;">2027 – packen wir's an!<br>Dein Jahrespakt-Team · jahrespakt.ch</p>
+</div>
