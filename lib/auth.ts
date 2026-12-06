@@ -36,9 +36,8 @@ export function getSiteUrl() {
     return `https://${branchUrl}`;
   }
 
-  // SITE_URL is server-only. NEXT_PUBLIC_SITE_URL is the old name, kept as
-  // a fallback until it is removed from all environments.
-  const siteUrl = process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL;
+  // Server-only on purpose: no NEXT_PUBLIC_ prefix.
+  const siteUrl = process.env.SITE_URL;
   if (!siteUrl) {
     throw new Error("Missing SITE_URL (see .env.example).");
   }
