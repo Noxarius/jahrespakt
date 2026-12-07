@@ -10,6 +10,7 @@ import { SavingsHistory } from "@/components/history/savings-history";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { StarMap } from "@/components/year/star-map";
+import { periodWord } from "@/components/year/year-card";
 import { encouragement, periodCells, yearStats } from "@/lib/checkins/progress";
 import { getResolutionHistory } from "@/lib/checkins/queries";
 import { firstEditablePeriod, periodStart, periodStartsBetween } from "@/lib/periods";
@@ -42,12 +43,12 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
   const data = await getResolutionHistory(id);
   if (!data || data.resolution.status !== "active") notFound();
 
-  const { today, resolution, checkins } = data;
+  const { today, resolution, checkins, restarts } = data;
   const cadence = resolution.kind === "savings" ? "monthly" : resolution.cadence;
   const current = periodStart(today, cadence);
   const starts = periodStartsBetween(firstEditablePeriod(resolution.start_date, today, cadence), today, cadence).reverse();
   const byPeriod = new Map(checkins.map((c) => [c.period_start, c]));
-  const stats = yearStats(resolution, checkins, today);
+  const stats = yearStats(resolution, checkins, today, restarts);
 
   return (
     <>
@@ -70,7 +71,16 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
         <>
           <div className="glass flex flex-col gap-4 rounded-3xl p-5">
             <span className="label-caps text-amber-glow">Dein Sternenhimmel 2027</span>
-            <StarMap cells={periodCells(resolution, checkins, today)} cadence={resolution.cadence} />
+            <StarMap cells={periodCells(resolution, checkins, today, restarts)} cadence={resolution.cadence} />
+            {stats.kind === "habit" && !stats.notStarted && (
+              <p className="text-sm">
+                <span className="font-title text-2xl text-amber-glow">{stats.done}</span>{" "}
+                {periodWord(resolution.cadence, stats.done)} geschafft
+                {stats.sinceRestart !== null && (
+                  <span className="text-cream/80"> · 🌱 seit deinem Neustart {stats.sinceRestart}</span>
+                )}
+              </p>
+            )}
             <p className="font-title text-lg text-cream/85">{encouragement(stats, resolution.cadence)}</p>
           </div>
           <div className="flex flex-col gap-2">

@@ -10,9 +10,10 @@ import type { Resolution } from "@/lib/resolutions/types";
 
 import { StarMap } from "./star-map";
 
-function periodWord(cadence: Resolution["cadence"], n: number) {
+// "12 Wochen geschafft" / "3 Monate geschafft".
+export function periodWord(cadence: Resolution["cadence"], n: number) {
   if (cadence === "weekly") return n === 1 ? "Woche" : "Wochen";
-  return n === 1 ? "Monat" : "Monaten";
+  return n === 1 ? "Monat" : "Monate";
 }
 
 function Summary({ resolution, stats }: { resolution: Resolution; stats: YearStats }) {
@@ -35,10 +36,19 @@ function Summary({ resolution, stats }: { resolution: Resolution; stats: YearSta
     return <p className="text-sm">Die erste {resolution.cadence === "weekly" ? "Woche" : "Periode"} läuft gerade.</p>;
   }
   return (
-    <p className="text-sm">
-      <span className="font-title text-2xl text-amber-glow">{stats.done}</span> von {stats.counted}{" "}
-      {periodWord(resolution.cadence, stats.counted)} geschafft
-    </p>
+    <div className="flex flex-col gap-1">
+      <p className="text-sm">
+        <span className="font-title text-2xl text-amber-glow">{stats.done}</span>{" "}
+        {periodWord(resolution.cadence, stats.done)} geschafft
+        <span className="text-muted-foreground"> · von {stats.counted} bisher</span>
+      </p>
+      {stats.sinceRestart !== null && (
+        <p className="text-sm text-cream/80">
+          🌱 Seit deinem Neustart: <span className="font-semibold text-cream">{stats.sinceRestart}</span>{" "}
+          {periodWord(resolution.cadence, stats.sinceRestart)} geschafft
+        </p>
+      )}
+    </div>
   );
 }
 

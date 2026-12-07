@@ -8,6 +8,7 @@ const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "
 const STATE_TEXT: Record<PeriodCell["state"], string> = {
   reached: "geschafft",
   open: "offen",
+  pause: "Pause",
   current: "läuft gerade",
   future: "kommt noch",
   inactive: "vor dem Start",
@@ -37,11 +38,15 @@ export function StarMap({ cells, cadence }: { cells: PeriodCell[]; cadence: Cade
         {cells.map((cell) => (
           <li
             key={cell.start}
-            title={`${periodTitle(cell.start, cadence)}: ${STATE_TEXT[cell.state]}`}
-            className="flex aspect-square items-center justify-center"
+            title={`${periodTitle(cell.start, cadence)}: ${STATE_TEXT[cell.state]}${cell.restart ? " · Neustart 🌱" : ""}`}
+            className={cn(
+              "relative flex aspect-square items-center justify-center",
+              cell.restart && "after:absolute after:-bottom-0.5 after:h-0.5 after:w-2.5 after:rounded-full after:bg-emerald-300/80",
+            )}
           >
             <span className="sr-only">
               {periodTitle(cell.start, cadence)}: {STATE_TEXT[cell.state]}
+              {cell.restart && ", Neustart"}
             </span>
             {cell.state === "reached" ? (
               <StarShape className="size-full max-h-6 max-w-6 fill-amber-glow drop-shadow-[0_0_5px_rgb(255_181_71/0.85)]" />
@@ -52,6 +57,7 @@ export function StarMap({ cells, cadence }: { cells: PeriodCell[]; cadence: Cade
                 className={cn(
                   "rounded-full",
                   cell.state === "open" && "size-1.5 bg-cream/35",
+                  cell.state === "pause" && "h-0.5 w-2 bg-cream/25",
                   cell.state === "future" && "size-1 bg-cream/15",
                   cell.state === "inactive" && "size-1 bg-cream/[0.07]",
                 )}
