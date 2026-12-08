@@ -8,7 +8,7 @@ export async function GET() {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const [profile, resolutions, checkins, restarts] = await Promise.all([
+  const [profile, resolutions, checkins, restarts, letters] = await Promise.all([
     supabase
       .from("profiles")
       .select("display_name, is_premium, premium_until, reminder_time, created_at")
@@ -23,9 +23,11 @@ export async function GET() {
       .select("resolution_id, period_start, count, amount_chf, created_at")
       .order("period_start"),
     supabase.from("restarts").select("resolution_id, restarted_at, previous_target, new_target").order("restarted_at"),
+    // Your own letter belongs to your data, even while it is sealed in the app.
+    supabase.from("letters").select("body, unlock_at, created_at"),
   ]);
 
-  const failed = [profile, resolutions, checkins, restarts].find((result) => result.error);
+  const failed = [profile, resolutions, checkins, restarts, letters].find((result) => result.error);
   if (failed?.error) {
     console.error("export failed", failed.error.code, failed.error.message);
     return new Response("Der Export hat nicht geklappt. Versuch es bitte nochmals.", { status: 500 });
@@ -38,6 +40,7 @@ export async function GET() {
     resolutions: resolutions.data,
     checkins: checkins.data,
     restarts: restarts.data,
+    letters: letters.data,
   };
 
   return new Response(JSON.stringify(body, null, 2), {

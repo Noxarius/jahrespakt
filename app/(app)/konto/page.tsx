@@ -44,7 +44,7 @@ async function Account() {
       <div className="panel flex flex-col gap-3 rounded-3xl p-5">
         <h2 className="font-title text-2xl">Meine Daten exportieren</h2>
         <p className="text-sm text-muted-foreground">
-          Alles, was wir über dich speichern – Profil, Vorsätze, Check-ins und Neustarts – als JSON-Datei.
+          Alles, was wir über dich speichern – Profil, Vorsätze, Check-ins, Neustarts und dein Brief – als JSON-Datei.
         </p>
         {/* A plain link: the route handler answers with a file download. */}
         <a
