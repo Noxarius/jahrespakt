@@ -6,6 +6,7 @@ import {
   MAX_SAVINGS_CHF,
   MAX_TARGET,
   MAX_TITLE_LENGTH,
+  MAX_PLAN_LENGTH,
   MAX_WHY_LENGTH,
 } from "@/lib/resolutions/types";
 
@@ -34,6 +35,13 @@ const base = {
     .string()
     .trim()
     .max(MAX_WHY_LENGTH, { error: `Höchstens ${MAX_WHY_LENGTH} Zeichen.` })
+    .transform((value) => value || null)
+    .nullable()
+    .default(null),
+  plan: z
+    .string()
+    .trim()
+    .max(MAX_PLAN_LENGTH, { error: `Höchstens ${MAX_PLAN_LENGTH} Zeichen.` })
     .transform((value) => value || null)
     .nullable()
     .default(null),
@@ -75,7 +83,7 @@ export type ResolutionInput = z.infer<typeof resolutionInputSchema>;
 
 export const resolutionIdSchema = z.uuid();
 
-export type ResolutionField = "title" | "category" | "kind" | "cadence" | "target" | "savings_target" | "why";
+export type ResolutionField = "title" | "category" | "kind" | "cadence" | "target" | "savings_target" | "why" | "plan";
 
 export type ResolutionFormState = {
   // "limit": the free plan's 3 active resolutions are reached.
@@ -95,6 +103,7 @@ export function readResolutionForm(formData: FormData) {
     target: formData.get("target") ?? undefined,
     savings_target: formData.get("savings_target") ?? undefined,
     why: formData.get("why") ?? undefined,
+    plan: formData.get("plan") ?? undefined,
   });
 }
 
@@ -114,6 +123,7 @@ export function toRow(input: ResolutionInput) {
         title: input.title,
         category: input.category,
         why_text: input.why,
+        plan_text: input.plan,
         cadence: input.cadence,
         target_per_period: input.target,
         savings_target_chf: null,
@@ -122,6 +132,7 @@ export function toRow(input: ResolutionInput) {
         title: input.title,
         category: input.category,
         why_text: input.why,
+        plan_text: input.plan,
         cadence: "monthly" as const,
         target_per_period: null,
         savings_target_chf: input.savings_target,

@@ -7,6 +7,7 @@ import { Minus } from "lucide-react";
 import { adjustCheckin } from "@/app/(app)/actions/checkins";
 import { TrailSign } from "@/components/brand/trail-sign";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
+import { PlanLine } from "@/components/resolutions/plan-line";
 import { stageGain } from "@/lib/checkins/altitude";
 import type { TodayItem } from "@/lib/checkins/queries";
 import { periodLabel } from "@/lib/periods";
@@ -147,6 +148,7 @@ export function HabitCard({
           </span>
           <span className="font-title text-2xl leading-tight break-words">{resolution.title}</span>
         </span>
+        {resolution.plan_text && <PlanLine plan={resolution.plan_text} />}
         <Segments value={count} target={target} label={`${count} von ${target} ${label}`} />
         <span className={cn("pr-10 text-sm", done ? "font-medium text-summit" : "text-muted-foreground")}>
           {paused && !done ? `${count} von ${target} ${label}` : statusText(count, target, label, daysLeft)}

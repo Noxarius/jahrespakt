@@ -29,6 +29,7 @@ export const MAX_TARGET: Record<Cadence, number> = { weekly: 7, monthly: 31 };
 export const MAX_SAVINGS_CHF = 1_000_000;
 export const MAX_TITLE_LENGTH = 80;
 export const MAX_WHY_LENGTH = 140;
+export const MAX_PLAN_LENGTH = 80;
 
 export type Resolution = {
   id: string;
@@ -42,6 +43,8 @@ export type Resolution = {
   status: "active" | "archived";
   // "Ich will das, weil …" – private, shown on a pause and in the detail.
   why_text: string | null;
+  // If-then plan, e.g. "Mo und Do nach der Arbeit" – shown small on the card.
+  plan_text: string | null;
 };
 
 // Editable values shared by the onboarding wizard and the edit form.
@@ -53,4 +56,5 @@ export type ResolutionDraft = {
   target: number;
   savingsTarget: string;
   why: string;
+  plan: string;
 };

@@ -15,6 +15,7 @@ import type { ResolutionFormState } from "@/lib/validation/resolution";
 
 import { ChoiceGroup } from "./choice-group";
 import { TargetStepper } from "./target-stepper";
+import { PlanField } from "./plan-field";
 import { WhyField } from "./why-field";
 
 const KIND_OPTIONS = [
@@ -43,6 +44,7 @@ export function ResolutionFields({
   showCategory,
   canChangeKind,
   remainingMonths,
+  planSuggestions,
 }: {
   draft: ResolutionDraft;
   onChange: (patch: Partial<ResolutionDraft>) => void;
@@ -50,6 +52,7 @@ export function ResolutionFields({
   showCategory: boolean;
   canChangeKind: boolean;
   remainingMonths: number;
+  planSuggestions: readonly string[];
 }) {
   const savingsAmount = parseChfInput(draft.savingsTarget);
 
@@ -149,6 +152,13 @@ export function ResolutionFields({
           </p>
         </div>
       )}
+
+      <PlanField
+        value={draft.plan}
+        suggestions={planSuggestions}
+        onChange={(plan) => onChange({ plan })}
+        error={fieldErrors.plan}
+      />
 
       <WhyField value={draft.why} onChange={(why) => onChange({ why })} error={fieldErrors.why} />
     </div>

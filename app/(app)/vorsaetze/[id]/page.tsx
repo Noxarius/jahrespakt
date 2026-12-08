@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ChevronLeft, Pencil } from "lucide-react";
+import { CalendarPlus, ChevronLeft, Pencil } from "lucide-react";
 
 import { CardSkeleton } from "@/components/app/card-skeleton";
 import { HabitHistory } from "@/components/history/habit-history";
 import { SavingsHistory } from "@/components/history/savings-history";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
+import { PlanLine } from "@/components/resolutions/plan-line";
 import { WhyQuote } from "@/components/resolutions/why-quote";
 import { buttonVariants } from "@/components/ui/button";
 import { TrailMap } from "@/components/year/trail-map";
@@ -59,6 +60,20 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
         </span>
         <h1 className="animate-rise font-title text-4xl leading-tight break-words sm:text-5xl">{resolution.title}</h1>
         <p className="text-muted-foreground">Dein Schritt: {describeStep(resolution, remainingMonths2027())}</p>
+        {resolution.plan_text && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <PlanLine plan={resolution.plan_text} />
+            {/* A plain link: the route handler answers with a calendar file. */}
+            <a
+              href={`/vorsaetze/${resolution.id}/kalender`}
+              download
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-summit underline-offset-4 hover:underline"
+            >
+              <CalendarPlus className="size-4" aria-hidden />
+              In den Kalender (.ics)
+            </a>
+          </div>
+        )}
         {resolution.why_text && <WhyQuote why={resolution.why_text} />}
         <Link
           href={`/vorsaetze/${resolution.id}/bearbeiten`}
