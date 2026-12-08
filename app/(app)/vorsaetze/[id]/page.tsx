@@ -8,6 +8,7 @@ import { CardSkeleton } from "@/components/app/card-skeleton";
 import { HabitHistory } from "@/components/history/habit-history";
 import { SavingsHistory } from "@/components/history/savings-history";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
+import { WhyQuote } from "@/components/resolutions/why-quote";
 import { buttonVariants } from "@/components/ui/button";
 import { TrailMap } from "@/components/year/trail-map";
 import { periodWord } from "@/components/year/year-card";
@@ -58,6 +59,7 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
         </span>
         <h1 className="animate-rise font-title text-4xl leading-tight break-words sm:text-5xl">{resolution.title}</h1>
         <p className="text-muted-foreground">Dein Schritt: {describeStep(resolution, remainingMonths2027())}</p>
+        {resolution.why_text && <WhyQuote why={resolution.why_text} />}
         <Link
           href={`/vorsaetze/${resolution.id}/bearbeiten`}
           className={buttonVariants({ variant: "outline", className: "h-11 self-start rounded-full px-4" })}

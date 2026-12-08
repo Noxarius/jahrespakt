@@ -169,6 +169,7 @@ export function HabitCard({
           title={resolution.title}
           cadence={resolution.cadence}
           target={target}
+          why={resolution.why_text}
           onRestarted={restarted}
           onError={() => onToast({ message: "Das hat nicht geklappt. Versuch es bitte nochmals." })}
         />

@@ -28,6 +28,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 export const MAX_TARGET: Record<Cadence, number> = { weekly: 7, monthly: 31 };
 export const MAX_SAVINGS_CHF = 1_000_000;
 export const MAX_TITLE_LENGTH = 80;
+export const MAX_WHY_LENGTH = 140;
 
 export type Resolution = {
   id: string;
@@ -39,6 +40,8 @@ export type Resolution = {
   savings_target_chf: number | null;
   start_date: string;
   status: "active" | "archived";
+  // "Ich will das, weil …" – private, shown on a pause and in the detail.
+  why_text: string | null;
 };
 
 // Editable values shared by the onboarding wizard and the edit form.
@@ -49,4 +52,5 @@ export type ResolutionDraft = {
   cadence: Cadence;
   target: number;
   savingsTarget: string;
+  why: string;
 };

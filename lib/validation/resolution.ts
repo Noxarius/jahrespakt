@@ -6,6 +6,7 @@ import {
   MAX_SAVINGS_CHF,
   MAX_TARGET,
   MAX_TITLE_LENGTH,
+  MAX_WHY_LENGTH,
 } from "@/lib/resolutions/types";
 
 // Accepts "5000", "5'000", "5 000" or "5000.50" / "5000,50".
@@ -28,6 +29,14 @@ const base = {
     .min(1, { error: "Gib deinem Vorsatz einen Titel." })
     .max(MAX_TITLE_LENGTH, { error: `Höchstens ${MAX_TITLE_LENGTH} Zeichen.` }),
   category: z.enum(CATEGORIES, { error: "Wähle eine Kategorie." }),
+  // Optional: an empty field is stored as null.
+  why: z
+    .string()
+    .trim()
+    .max(MAX_WHY_LENGTH, { error: `Höchstens ${MAX_WHY_LENGTH} Zeichen.` })
+    .transform((value) => value || null)
+    .nullable()
+    .default(null),
 };
 
 const habitSchema = z.object({
@@ -66,7 +75,7 @@ export type ResolutionInput = z.infer<typeof resolutionInputSchema>;
 
 export const resolutionIdSchema = z.uuid();
 
-export type ResolutionField = "title" | "category" | "kind" | "cadence" | "target" | "savings_target";
+export type ResolutionField = "title" | "category" | "kind" | "cadence" | "target" | "savings_target" | "why";
 
 export type ResolutionFormState = {
   // "limit": the free plan's 3 active resolutions are reached.
@@ -85,6 +94,7 @@ export function readResolutionForm(formData: FormData) {
     cadence: formData.get("cadence") ?? undefined,
     target: formData.get("target") ?? undefined,
     savings_target: formData.get("savings_target") ?? undefined,
+    why: formData.get("why") ?? undefined,
   });
 }
 
@@ -103,6 +113,7 @@ export function toRow(input: ResolutionInput) {
     ? {
         title: input.title,
         category: input.category,
+        why_text: input.why,
         cadence: input.cadence,
         target_per_period: input.target,
         savings_target_chf: null,
@@ -110,6 +121,7 @@ export function toRow(input: ResolutionInput) {
     : {
         title: input.title,
         category: input.category,
+        why_text: input.why,
         cadence: "monthly" as const,
         target_per_period: null,
         savings_target_chf: input.savings_target,

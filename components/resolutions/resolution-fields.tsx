@@ -15,6 +15,7 @@ import type { ResolutionFormState } from "@/lib/validation/resolution";
 
 import { ChoiceGroup } from "./choice-group";
 import { TargetStepper } from "./target-stepper";
+import { WhyField } from "./why-field";
 
 const KIND_OPTIONS = [
   { value: "habit", label: "Gewohnheit" },
@@ -148,6 +149,8 @@ export function ResolutionFields({
           </p>
         </div>
       )}
+
+      <WhyField value={draft.why} onChange={(why) => onChange({ why })} error={fieldErrors.why} />
     </div>
   );
 }
