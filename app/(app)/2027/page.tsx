@@ -3,11 +3,14 @@ import { Suspense } from "react";
 
 import { CardSkeleton } from "@/components/app/card-skeleton";
 import { EmptyState } from "@/components/resolutions/empty-state";
+import { ExpeditionCard } from "@/components/route/expedition-card";
 import { ArchiveList } from "@/components/year/archive-list";
 import { YearCard } from "@/components/year/year-card";
+import { overallAltitude } from "@/lib/checkins/altitude";
 import { periodCells, yearStats } from "@/lib/checkins/progress";
 import { getYearData } from "@/lib/checkins/queries";
 import { formatChf } from "@/lib/format";
+import { YEAR_START } from "@/lib/periods";
 import { getLimitState } from "@/lib/resolutions/limits";
 import { getArchivedResolutions } from "@/lib/resolutions/queries";
 
@@ -54,6 +57,10 @@ async function Overview() {
 
   return (
     <>
+      <ExpeditionCard
+        altitude={overallAltitude(resolutions, checkins, today, restarts)}
+        beforeStart={today < YEAR_START}
+      />
       <div className="panel grid grid-cols-2 divide-x divide-ink/10 rounded-3xl py-4 text-center">
         <div className="flex flex-col gap-1 px-3">
           <span className="font-title text-4xl text-summit">{stages}</span>

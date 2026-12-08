@@ -19,6 +19,19 @@ function Tree({ x, y, s }: { x: number; y: number; s: number }) {
 export function MountainScape() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      {/* Contour lines like on a hiking map */}
+      <svg className="absolute inset-x-0 top-0 h-[60vh] w-full opacity-[0.09]" preserveAspectRatio="none" viewBox="0 0 1440 600">
+        {Array.from({ length: 9 }, (_, i) => (
+          <path
+            key={i}
+            d={`M-20 ${60 + i * 58} C 240 ${20 + i * 58}, 420 ${110 + i * 58}, 720 ${60 + i * 58} S 1180 ${10 + i * 58}, 1460 ${70 + i * 58}`}
+            fill="none"
+            stroke="#1b2a33"
+            strokeWidth={i % 4 === 0 ? 1.6 : 0.8}
+          />
+        ))}
+      </svg>
+
       {/* Clouds */}
       {[
         { top: "9%", left: "8%", w: "16rem", duration: "70s", delay: "0s" },

@@ -86,6 +86,7 @@ export function SavingsCard({
         const milestone = crossedMilestone(plan.percent, planFor(result.amount).percent);
         onSaved(result.amount);
         setOpen(false);
+        router.refresh();
         if (milestone && claimMilestone(resolution.id, milestone)) {
           celebrate();
           onToast({ message: MILESTONE_TEXT[milestone](goal) });
