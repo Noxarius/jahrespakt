@@ -11,7 +11,7 @@ export type DeleteAccountState = { status: "idle" | "error"; message: string };
 const confirmSchema = z.object({ confirm: z.literal("LÖSCHEN") });
 
 // Deletes the account for good: waitlist entry (same e-mail) and the auth
-// user. Profile, resolutions, check-ins, restarts, rest days, stamps and the letter are removed with it
+// user. Profile, resolutions, check-ins, restarts, rest days, stamps, the Gipfelbuch and the letter are removed with it
 // by the foreign keys (on delete cascade). Needs the service role, which
 // only exists on the server.
 export async function deleteAccount(
@@ -48,7 +48,7 @@ export async function deleteAccount(
 
   // Safety net: nothing of the user may remain.
   const leftovers = await Promise.all(
-    (["profiles", "resolutions", "checkins", "restarts", "letters", "rest_periods", "stamps"] as const).map(async (table) => {
+    (["profiles", "resolutions", "checkins", "restarts", "letters", "rest_periods", "stamps", "journal_entries"] as const).map(async (table) => {
       const column = table === "profiles" ? "id" : "user_id";
       const { count } = await admin.from(table).select(column, { count: "exact", head: true }).eq(column, user.id);
       return count ?? 0;

@@ -29,19 +29,22 @@ export function TodayBoard({
     Object.fromEntries(items.map((i) => [i.resolution.id, i.amountChf])),
   );
   const [toast, setToast] = useState<Toast | null>(null);
+  const [held, setHeld] = useState(false);
   const nextId = useRef(0);
 
   const showToast = useCallback((next: Omit<Toast, "id">) => {
     nextId.current += 1;
+    setHeld(false);
     setToast({ ...next, id: nextId.current });
   }, []);
 
-  // Each toast (and its undo) stays for 5 seconds.
+  // Each toast (and its undo) stays for 5 seconds – a reached stage a bit
+  // longer for the Gipfelbuch offer, and as long as the user writes.
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), TOAST_MS);
+    if (!toast || held) return;
+    const timer = setTimeout(() => setToast(null), toast.journal ? TOAST_MS * 2 : TOAST_MS);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, held]);
 
   const inGoalYear = today >= YEAR_START;
 
@@ -93,7 +96,14 @@ export function TodayBoard({
           );
         })}
       </ul>
-      <UndoToast toast={toast} onClose={() => setToast(null)} />
+      <UndoToast
+        toast={toast}
+        onClose={() => {
+          setHeld(false);
+          setToast(null);
+        }}
+        onHold={setHeld}
+      />
     </>
   );
 }
