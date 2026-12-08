@@ -271,3 +271,21 @@
   100% { transform: scale(1) rotate(-4deg); }
 }
 .animate-stamp { animation: stamp-press 0.75s cubic-bezier(0.3, 1.2, 0.5, 1) 0.15s both; }
+
+/* Bergwetter: slow, calm movement (stops with "reduce motion"). */
+@keyframes weather-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+}
+@keyframes weather-rise {
+  0% { transform: translateY(4px); opacity: 0.2; }
+  60% { opacity: 0.9; }
+  100% { transform: translateY(-4px); opacity: 0; }
+}
+.weather-fog { animation: weather-drift 9s ease-in-out infinite; }
+.weather-smoke { animation: weather-rise 3.5s ease-out infinite; }
+@keyframes weather-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+.weather-sun { animation: weather-glow 6s ease-in-out infinite; }
