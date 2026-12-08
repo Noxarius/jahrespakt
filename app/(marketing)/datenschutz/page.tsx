@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Datenschutz – Jahrespakt" };
 
 export default function DatenschutzPage() {
   return (
-    <LegalPage title="Datenschutzerklärung" updated="05.12.2026">
+    <LegalPage title="Datenschutzerklärung" updated="08.12.2026">
       <p>
         Datenschutz ist uns wichtig: Wir speichern nur, was Jahrespakt wirklich
         braucht. Diese Erklärung richtet sich nach dem Schweizer
@@ -31,7 +31,34 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>3. Hosting und Datenbank</h2>
+        <h2>3. Seilschaft</h2>
+        <p>
+          In einer Seilschaft (gratis zu zweit, mit Premium bis zu sechs
+          Personen) sehen die Mitglieder voneinander nur: deinen
+          Anzeigenamen, deine Höhe und – nur für Vorsätze, die du selbst
+          freischaltest – den Titel und den Status der laufenden Etappe
+          (geschafft, unterwegs, Pause, Rast). Nichts ist standardmässig
+          geteilt. Nie geteilt werden Beträge, dein Warum-Satz, dein
+          Wenn-Dann-Plan, dein Gipfelbuch, dein Brief, der Grund deiner
+          Rasttage und deine E-Mail-Adresse.
+        </p>
+        <p>
+          Einladungslinks sind 7 Tage und nur einmal gültig; wir speichern
+          sie nur als Prüfsumme (Hash). Mit «Zupf am Seil» kannst du einem
+          Mitglied einen von vier vorgegebenen Sätzen schicken – Freitext ist
+          nicht möglich. Wir speichern, wer wem wann welchen Satz geschickt
+          hat und wann er gelesen wurde. Wenn du eine Seilschaft verlässt
+          oder sie aufgelöst wird, seht ihr ab sofort nichts mehr
+          voneinander.
+        </p>
+        <p>
+          Die gemeinsamen Höhenmeter auf der Startseite sind die Summe der
+          Höhen aller Nutzerinnen und Nutzer – ohne Rückschluss auf einzelne
+          Personen.
+        </p>
+      </section>
+      <section>
+        <h2>4. Hosting und Datenbank</h2>
         <ul>
           <li>
             <strong>Vercel Inc.</strong> (USA) hostet diese Website. Die
@@ -53,7 +80,7 @@ export default function DatenschutzPage() {
         </ul>
       </section>
       <section>
-        <h2>4. Datenübermittlung ins Ausland</h2>
+        <h2>5. Datenübermittlung ins Ausland</h2>
         <p>
           Die Daten der Warteliste werden in der EU (Irland) gespeichert. Die
           EU gilt nach Schweizer Recht als Raum mit angemessenem Datenschutz.
@@ -79,7 +106,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>5. Kontakt per E-Mail</h2>
+        <h2>6. Kontakt per E-Mail</h2>
         <p>
           Wenn du uns schreibst, verarbeiten wir deine Nachricht und
           E-Mail-Adresse, um dir zu antworten. Unser E-Mail-Postfach wird von
@@ -87,14 +114,18 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>6. Cookies und Analyse</h2>
+        <h2>7. Cookies und Analyse</h2>
         <p>
-          Diese Seite setzt derzeit keine Tracking-Cookies.
+          Diese Seite setzt derzeit keine Tracking-Cookies. Technisch notwendig sind
+          das Anmelde-Cookie und, wenn du einen Einladungslink zu einer
+          Seilschaft öffnest, ohne angemeldet zu sein, das Cookie
+          «jp_invite»: Es merkt sich die Einladung bis nach dem Login und
+          verfällt spätestens nach einem Tag.
           [Abschnitt zum Analytics-Tool ergänzen, sobald eingebunden.]
         </p>
       </section>
       <section>
-        <h2>7. Deine Rechte</h2>
+        <h2>8. Deine Rechte</h2>
         <p>
           Du hast das Recht auf Auskunft, Berichtigung und Löschung deiner Daten
           sowie auf Herausgabe deiner Daten. Schreib uns dazu an{" "}
