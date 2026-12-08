@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { requireUser } from "@/lib/auth";
 import { FREE_ACTIVE_LIMIT, getLimitState, isLimitError } from "@/lib/resolutions/limits";
+import { awardStamps } from "@/lib/stamps/award";
 import { createClient } from "@/lib/supabase/server";
 import {
   readResolutionForm,
@@ -47,6 +48,7 @@ export async function createResolution(
     return SAVE_FAILED;
   }
 
+  await awardStamps(user.id);
   revalidatePath("/heute");
   return {
     status: "success",

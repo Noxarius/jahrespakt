@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/auth";
+import { awardStamps } from "@/lib/stamps/award";
 import { createClient } from "@/lib/supabase/server";
 import { restPeriodSchema, type RestFormState } from "@/lib/validation/rest";
 
@@ -17,7 +18,7 @@ function refresh() {
 // Rest days apply to all habits: such periods count neither as reached
 // nor as a pause.
 export async function addRestPeriod(_prev: RestFormState, formData: FormData): Promise<RestFormState> {
-  await requireUser();
+  const user = await requireUser();
   const parsed = restPeriodSchema.safeParse({
     starts_on: formData.get("starts_on"),
     ends_on: formData.get("ends_on"),
@@ -34,6 +35,7 @@ export async function addRestPeriod(_prev: RestFormState, formData: FormData): P
     return { status: "error", message: "Das Speichern hat nicht geklappt. Versuch es bitte nochmals." };
   }
 
+  await awardStamps(user.id);
   refresh();
   return { status: "success", message: "Rasttage eingetragen – erhol dich gut!" };
 }

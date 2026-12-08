@@ -8,13 +8,14 @@ import { isPaused, previousPeriodStart, restartMarks, type RestartRow } from "@/
 import { periodStart, todayZurich } from "@/lib/periods";
 import { RESOLUTION_COLUMNS } from "@/lib/resolutions/queries";
 import { MAX_TARGET, type Resolution } from "@/lib/resolutions/types";
+import { awardStamps } from "@/lib/stamps/award";
 import { createClient } from "@/lib/supabase/server";
 import { restartSchema, type RestartResult } from "@/lib/validation/checkin";
 
 // Fresh start for a paused habit, optionally with a new goal. Progress is
 // never touched: the restart is only logged and the goal changed from now on.
 export async function restartResolution(resolutionId: string, target: number): Promise<RestartResult> {
-  await requireUser();
+  const user = await requireUser();
   const parsed = restartSchema.safeParse({ resolutionId, target });
   if (!parsed.success) return { status: "error" };
 
@@ -56,6 +57,7 @@ export async function restartResolution(resolutionId: string, target: number): P
     return { status: "error" };
   }
 
+  await awardStamps(user.id);
   revalidatePath("/heute");
   revalidatePath("/2027");
   revalidatePath(`/vorsaetze/${resolution.id}`);

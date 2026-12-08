@@ -1,11 +1,13 @@
 import { SUMMIT_M } from "@/lib/checkins/altitude";
 import { formatMeters } from "@/lib/format";
+import { HUT_STAMPS } from "@/lib/stamps/catalog";
 import { cn } from "@/lib/utils";
 
 import { altitudeY, BASE_Y, pointAt, ROUTE_D } from "./route-geometry";
 
 const CONTOURS = [500, 1000, 1500];
-const HUTS = Array.from({ length: 11 }, (_, i) => (i + 1) / 12);
+// The 11 huts of the Tourenbuch (every 169 m); the summit is the 12th stamp.
+const HUTS = HUT_STAMPS.filter((h) => h.altitude < SUMMIT_M);
 const MONO = "var(--font-label), ui-monospace, monospace";
 
 // Expedition 2027: a mountain with a switchback trail. The trail is drawn
@@ -71,23 +73,22 @@ export function RoutePanorama({ altitude, className }: { altitude: number; class
         />
       )}
 
-      {/* Monthly huts along the way */}
-      {HUTS.map((h) => {
-        const p = pointAt(h);
-        const passed = h <= share;
+      {/* Tourenbuch huts along the way; reached ones glow (stamp earned) */}
+      {HUTS.map((hut) => {
+        const p = pointAt(hut.altitude / SUMMIT_M);
+        const reached = altitude >= hut.altitude;
         return (
-          <rect
-            key={h}
-            x={p.x - 2.5}
-            y={p.y - 2.5}
-            width="5"
-            height="5"
-            transform={`rotate(45 ${p.x} ${p.y})`}
-            fill={passed ? "#b93a1e" : "#f6f3ec"}
-            stroke="#1b2a33"
-            strokeOpacity="0.5"
-            strokeWidth="0.8"
-          />
+          <g key={hut.code} transform={`translate(${p.x} ${p.y})`}>
+            {reached && <circle r="6.5" fill="#f2c230" fillOpacity="0.45" />}
+            <path
+              d={reached ? "M-4.5 1 L0 -4 L4.5 1 V4.5 H-4.5 Z" : "M-3 0.5 L0 -2.8 L3 0.5 V3 H-3 Z"}
+              fill={reached ? "#b93a1e" : "#f6f3ec"}
+              stroke="#1b2a33"
+              strokeOpacity={reached ? 0.8 : 0.5}
+              strokeWidth="0.8"
+              strokeLinejoin="round"
+            />
+          </g>
         );
       })}
 
