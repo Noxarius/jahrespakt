@@ -1,5 +1,7 @@
 import "server-only";
 
+import { overallAltitude } from "@/lib/checkins/altitude";
+import { getPeakAltitude, raisePeak } from "@/lib/checkins/peak-sync";
 import type { RestRow } from "@/lib/checkins/rest";
 import type { RestartRow } from "@/lib/checkins/restarts";
 import { todayZurich } from "@/lib/periods";
@@ -12,12 +14,12 @@ import { earnedStampCodes, type StampCheckin } from "./rules";
 export type EarnedStamp = { code: string; earned_at: string; celebrated_at: string | null };
 
 // Gives the user every stamp their data earns and that they do not have
-// yet. Idempotent (unique user + code); stamps are never removed. Runs
+// yet, and raises the stored peak altitude when it was exceeded. Idempotent (unique user + code); stamps are never removed. Runs
 // with the user's session, so RLS keeps it to their own rows; user_id
 // of a new stamp comes from the column default auth.uid().
 export async function awardStamps(userId: string): Promise<string[]> {
   const supabase = await createClient();
-  const [resolutions, checkins, restarts, rest, letters, journal, stamps] = await Promise.all([
+  const [resolutions, checkins, restarts, rest, letters, journal, stamps, peak] = await Promise.all([
     supabase.from("resolutions").select(RESOLUTION_COLUMNS).eq("user_id", userId),
     supabase.from("checkins").select("resolution_id, period_start, count, amount_chf, created_at").eq("user_id", userId),
     supabase.from("restarts").select("resolution_id, restarted_at, previous_target, new_target").eq("user_id", userId),
@@ -25,6 +27,7 @@ export async function awardStamps(userId: string): Promise<string[]> {
     supabase.from("letters").select("id", { count: "exact", head: true }).eq("user_id", userId),
     supabase.from("journal_entries").select("id", { count: "exact", head: true }).eq("user_id", userId),
     supabase.from("stamps").select("code").eq("user_id", userId),
+    getPeakAltitude(userId),
   ]);
   const failed = [resolutions, checkins, restarts, rest, letters, journal, stamps].find((r) => r.error);
   if (failed?.error) {
@@ -33,16 +36,22 @@ export async function awardStamps(userId: string): Promise<string[]> {
   }
 
   const owned = new Set((stamps.data ?? []).map((s) => s.code as string));
+  const today = todayZurich();
+  const facts = {
+    resolutions: (resolutions.data ?? []) as Resolution[],
+    checkins: (checkins.data ?? []) as StampCheckin[],
+    restarts: (restarts.data ?? []) as RestartRow[],
+    rest: (rest.data ?? []) as RestRow[],
+  };
+
+  // Keep the peak altitude up to date (it never sinks).
+  const active = facts.resolutions.filter((r) => r.status === "active");
+  const calculated = overallAltitude(active, facts.checkins, today, facts.restarts, facts.rest);
+  const peakAltitude = await raisePeak(userId, calculated, peak);
+
   const earned = earnedStampCodes(
-    {
-      resolutions: (resolutions.data ?? []) as Resolution[],
-      checkins: (checkins.data ?? []) as StampCheckin[],
-      restarts: (restarts.data ?? []) as RestartRow[],
-      rest: (rest.data ?? []) as RestRow[],
-      hasLetter: (letters.count ?? 0) > 0,
-      journalCount: journal.count ?? 0,
-    },
-    todayZurich(),
+    { ...facts, hasLetter: (letters.count ?? 0) > 0, journalCount: journal.count ?? 0, peakAltitude },
+    today,
   );
   const fresh = earned.filter((code) => !owned.has(code));
   if (fresh.length === 0) return [];

@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/resolutions/empty-state";
 import { ExpeditionCard } from "@/components/route/expedition-card";
 import { ArchiveList } from "@/components/year/archive-list";
 import { YearCard } from "@/components/year/year-card";
-import { overallAltitude } from "@/lib/checkins/altitude";
 import { periodCells, yearStats } from "@/lib/checkins/progress";
 import { getYearData } from "@/lib/checkins/queries";
 import { formatChf } from "@/lib/format";
@@ -42,7 +41,7 @@ export default function YearPage() {
 }
 
 async function Overview() {
-  const [{ today, resolutions, checkins, restarts, rest }, archived, limit, letter] = await Promise.all([
+  const [{ today, resolutions, checkins, restarts, rest, altitude }, archived, limit, letter] = await Promise.all([
     getYearData(),
     getArchivedResolutions(),
     getLimitState(),
@@ -64,7 +63,7 @@ async function Overview() {
   return (
     <>
       <ExpeditionCard
-        altitude={overallAltitude(resolutions, checkins, today, restarts, rest)}
+        altitude={altitude}
         beforeStart={today < YEAR_START}
       />
       <div className="panel grid grid-cols-2 divide-x divide-ink/10 rounded-3xl py-4 text-center">

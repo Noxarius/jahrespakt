@@ -30,7 +30,15 @@ const row = (resolution_id: string, period_start: string, count: number, created
   created_at,
 });
 
-const empty: StampFacts = { resolutions: [], checkins: [], restarts: [], rest: [], hasLetter: false, journalCount: 0 };
+const empty: StampFacts = {
+  resolutions: [],
+  checkins: [],
+  restarts: [],
+  rest: [],
+  hasLetter: false,
+  journalCount: 0,
+  peakAltitude: 0,
+};
 const earned = (facts: Partial<StampFacts>, today = "2027-02-15") => earnedStampCodes({ ...empty, ...facts }, today).sort();
 
 test("catalog: 12 huts every 169 m up to the summit, 10 special stamps", () => {
@@ -97,4 +105,6 @@ test("hut stamps follow the expedition altitude", () => {
   // Archived resolutions do not count for the altitude.
   const archived = earned({ resolutions: [{ ...savings, status: "archived" }], checkins: [row("s", "2027-01-01", 0, "2027-01-05T10:00:00Z", 500)] });
   assert.ok(!archived.some((c) => c.startsWith("hut-")));
+  // The stored peak counts too.
+  assert.ok(earned({ resolutions: [habit], peakAltitude: 400 }).includes("hut-338"));
 });
