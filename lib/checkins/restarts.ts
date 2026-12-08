@@ -1,6 +1,8 @@
 import { periodStart, todayZurich } from "@/lib/periods";
 import type { Resolution } from "@/lib/resolutions/types";
 
+import { isRestPeriod, type RestRow } from "./rest";
+
 export type RestartRow = {
   resolution_id: string;
   restarted_at: string;
@@ -38,12 +40,14 @@ export function previousPeriodStart(today: string, cadence: Resolution["cadence"
 }
 
 // "Paused": the last finished period missed its goal, the resolution was
-// active for that whole period, and there was no restart in this period yet.
+// active for that whole period, it was no rest, and there was no restart
+// in this period yet.
 export function isPaused(
   resolution: Resolution,
   counts: Map<string, number>,
   marks: RestartMark[],
   today: string,
+  rest: RestRow[] = [],
 ) {
   if (resolution.kind !== "habit") return false;
   const current = periodStart(today, resolution.cadence);
@@ -51,6 +55,7 @@ export function isPaused(
   // Started during the last period (or later): no full period to judge yet.
   if (last < resolution.start_date) return false;
   if (marks.some((m) => m.start === current)) return false;
+  if (isRestPeriod(last, resolution.cadence, rest)) return false;
   return (counts.get(last) ?? 0) < targetFor(resolution, marks, last);
 }
 

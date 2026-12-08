@@ -87,6 +87,21 @@ begin
   exception when insufficient_privilege then null;
   end;
 
+  -- Rest days (Phase 4): valid ranges and reasons only.
+  insert into public.rest_periods (starts_on, ends_on, reason) values (date '2027-07-05', date '2027-07-18', 'ferien');
+  select count(*) into n from public.rest_periods where user_id = user_a;
+  if n <> 1 then raise exception 'RLS FAIL: rest period by A was not stored'; end if;
+  begin
+    insert into public.rest_periods (starts_on, ends_on, reason) values (date '2027-07-18', date '2027-07-05', 'ferien');
+    raise exception 'RLS FAIL: rest period ending before its start was accepted';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.rest_periods (starts_on, ends_on, reason) values (date '2027-07-05', date '2027-07-06', 'party');
+    raise exception 'RLS FAIL: unknown rest reason was accepted';
+  exception when check_violation then null;
+  end;
+
   -- A must not be able to grant themselves premium.
   begin
     update public.profiles set is_premium = true where id = user_a;
@@ -109,6 +124,17 @@ begin
   if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s restarts', n; end if;
   select count(*) into n from public.letters;
   if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s letters', n; end if;
+
+  select count(*) into n from public.rest_periods;
+  if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s rest periods', n; end if;
+  delete from public.rest_periods;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'RLS FAIL: user B deleted A''s rest periods'; end if;
+  begin
+    insert into public.rest_periods (user_id, starts_on, ends_on) values (user_a, date '2027-08-01', date '2027-08-02');
+    raise exception 'RLS FAIL: user B inserted a rest period as user A';
+  exception when insufficient_privilege then null;
+  end;
 
   -- B has no resolution yet: no letter before the first pact (Phase 4).
   begin
@@ -172,12 +198,28 @@ begin
     raise exception 'RLS FAIL: anon can read letters';
   exception when insufficient_privilege then null;
   end;
+  begin
+    select count(*) into n from public.rest_periods;
+    raise exception 'RLS FAIL: anon can read rest periods';
+  exception when insufficient_privilege then null;
+  end;
 
   reset role;
 
   -- A's data is untouched.
   select count(*) into n from public.resolutions where id = res_a and title like 'Test A:%';
   if n <> 1 then raise exception 'RLS FAIL: A''s resolution was changed'; end if;
+  select count(*) into n from public.rest_periods where user_id = user_a;
+  if n <> 1 then raise exception 'RLS FAIL: A''s rest period was removed'; end if;
+  select count(*) into n from public.letters where user_id = user_a and body = 'Liebes Dezember-Ich';
+  if n <> 1 then raise exception 'RLS FAIL: A''s letter was changed'; end if;
+
+  -- Account deletion cascades to the new tables (Phase 4).
+  delete from auth.users where id = user_a;
+  select count(*) into n from public.letters where user_id = user_a;
+  if n <> 0 then raise exception 'RLS FAIL: letter survived the account deletion'; end if;
+  select count(*) into n from public.rest_periods where user_id = user_a;
+  if n <> 0 then raise exception 'RLS FAIL: rest periods survived the account deletion'; end if;
 end;
 $$;
 

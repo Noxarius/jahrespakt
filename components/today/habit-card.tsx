@@ -151,7 +151,11 @@ export function HabitCard({
         {resolution.plan_text && <PlanLine plan={resolution.plan_text} />}
         <Segments value={count} target={target} label={`${count} von ${target} ${label}`} />
         <span className={cn("pr-10 text-sm", done ? "font-medium text-summit" : "text-muted-foreground")}>
-          {paused && !done ? `${count} von ${target} ${label}` : statusText(count, target, label, daysLeft)}
+          {item.resting && !done
+            ? `🏕 Rast ${label} – zählt nicht, erhol dich gut.`
+            : paused && !done
+              ? `${count} von ${target} ${label}`
+              : statusText(count, target, label, daysLeft)}
         </span>
       </button>
       {count > 0 && (

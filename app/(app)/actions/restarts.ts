@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireUser } from "@/lib/auth";
+import type { RestRow } from "@/lib/checkins/rest";
 import { isPaused, previousPeriodStart, restartMarks, type RestartRow } from "@/lib/checkins/restarts";
 import { periodStart, todayZurich } from "@/lib/periods";
 import { RESOLUTION_COLUMNS } from "@/lib/resolutions/queries";
@@ -30,7 +31,7 @@ export async function restartResolution(resolutionId: string, target: number): P
   // Only a paused resolution can be restarted (once per period).
   const today = todayZurich();
   const last = previousPeriodStart(today, resolution.cadence);
-  const [{ data: checkins }, { data: restarts }] = await Promise.all([
+  const [{ data: checkins }, { data: restarts }, { data: rest }] = await Promise.all([
     supabase
       .from("checkins")
       .select("period_start, count")
@@ -40,10 +41,11 @@ export async function restartResolution(resolutionId: string, target: number): P
       .from("restarts")
       .select("resolution_id, restarted_at, previous_target, new_target")
       .eq("resolution_id", resolution.id),
+    supabase.from("rest_periods").select("starts_on, ends_on"),
   ]);
   const counts = new Map((checkins ?? []).map((c) => [c.period_start as string, c.count as number]));
   const marks = restartMarks(resolution, (restarts ?? []) as RestartRow[]);
-  if (!isPaused(resolution, counts, marks, today)) return { status: "error" };
+  if (!isPaused(resolution, counts, marks, today, (rest ?? []) as RestRow[])) return { status: "error" };
 
   const { error } = await supabase.rpc("restart_resolution", {
     p_resolution_id: resolution.id,

@@ -51,7 +51,7 @@ async function Today() {
     <>
       {header}
       <ExpeditionCard
-        altitude={overallAltitude(year.resolutions, year.checkins, today, year.restarts)}
+        altitude={overallAltitude(year.resolutions, year.checkins, today, year.restarts, year.rest)}
         beforeStart={today < YEAR_START}
       />
       <TodayBoard items={items} today={today} remainingMonths={remainingMonths2027()} />

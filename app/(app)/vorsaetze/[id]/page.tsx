@@ -10,6 +10,7 @@ import { SavingsHistory } from "@/components/history/savings-history";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
 import { PlanLine } from "@/components/resolutions/plan-line";
 import { WhyQuote } from "@/components/resolutions/why-quote";
+import { RestPanel } from "@/components/rest/rest-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { TrailMap } from "@/components/year/trail-map";
 import { periodWord } from "@/components/year/year-card";
@@ -45,12 +46,12 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
   const data = await getResolutionHistory(id);
   if (!data || data.resolution.status !== "active") notFound();
 
-  const { today, resolution, checkins, restarts } = data;
+  const { today, resolution, checkins, restarts, rest } = data;
   const cadence = resolution.kind === "savings" ? "monthly" : resolution.cadence;
   const current = periodStart(today, cadence);
   const starts = periodStartsBetween(firstEditablePeriod(resolution.start_date, today, cadence), today, cadence).reverse();
   const byPeriod = new Map(checkins.map((c) => [c.period_start, c]));
-  const stats = yearStats(resolution, checkins, today, restarts);
+  const stats = yearStats(resolution, checkins, today, restarts, rest);
 
   return (
     <>
@@ -88,7 +89,7 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
         <>
           <div className="panel flex flex-col gap-4 rounded-3xl p-5">
             <span className="label-caps text-summit">Dein Weg zum Gipfel 2027</span>
-            <TrailMap cells={periodCells(resolution, checkins, today, restarts)} cadence={resolution.cadence} />
+            <TrailMap cells={periodCells(resolution, checkins, today, restarts, rest)} cadence={resolution.cadence} />
             {stats.kind === "habit" && !stats.notStarted && (
               <p className="text-sm">
                 <span className="font-title text-2xl text-summit">{stats.done}</span>{" "}
@@ -115,6 +116,7 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
             current={current}
             rows={starts.map((start) => ({ start, count: byPeriod.get(start)?.count ?? 0 }))}
           />
+          <RestPanel periods={rest} today={today} />
         </>
       ) : (
         <SavingsHistory

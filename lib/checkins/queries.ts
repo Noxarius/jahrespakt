@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import type { CheckinRow } from "./progress";
 import { isPaused, previousPeriodStart, restartMarks, type RestartRow } from "./restarts";
+import { isRestPeriod, type RestRow } from "./rest";
 
 export type TodayItem = {
   resolution: Resolution;
@@ -18,6 +19,8 @@ export type TodayItem = {
   savedTotal: number;
   // Last period missed its goal: the card offers a fresh start.
   paused: boolean;
+  // The running period lies completely in rest days.
+  resting: boolean;
 };
 
 const CHECKIN_COLUMNS = "resolution_id, period_start, count, amount_chf";
@@ -45,6 +48,20 @@ async function loadRestarts(resolutionIds: string[]) {
   return (data ?? []) as RestartRow[];
 }
 
+export type RestPeriod = RestRow & { id: string; reason: string };
+
+// The user's rest days (RLS: only their own), oldest first.
+export async function getRestPeriods(): Promise<RestPeriod[]> {
+  await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("rest_periods")
+    .select("id, starts_on, ends_on, reason")
+    .order("starts_on");
+  if (error) throw new Error(`Could not load rest periods: ${error.message}`);
+  return (data ?? []) as RestPeriod[];
+}
+
 // Active resolutions with the check-ins of their current period.
 export async function getTodayItems(): Promise<{ today: string; items: TodayItem[] }> {
   // Read the session first: the date must be computed per request.
@@ -53,7 +70,7 @@ export async function getTodayItems(): Promise<{ today: string; items: TodayItem
   const current = (r: Resolution) => periodStart(today, r.kind === "savings" ? "monthly" : r.cadence);
   const ids = resolutions.map((r) => r.id);
   const savingsIds = resolutions.filter((r) => r.kind === "savings").map((r) => r.id);
-  const [checkins, restarts, savingsRows] = await Promise.all([
+  const [checkins, restarts, savingsRows, rest] = await Promise.all([
     loadCheckins(ids, [
       periodStart(today, "weekly"),
       periodStart(today, "monthly"),
@@ -62,6 +79,7 @@ export async function getTodayItems(): Promise<{ today: string; items: TodayItem
     ]),
     loadRestarts(ids),
     loadCheckins(savingsIds),
+    getRestPeriods(),
   ]);
 
   const items = resolutions.map((resolution) => {
@@ -77,7 +95,8 @@ export async function getTodayItems(): Promise<{ today: string; items: TodayItem
       savedTotal: savingsRows
         .filter((c) => c.resolution_id === resolution.id)
         .reduce((sum, c) => sum + Number(c.amount_chf ?? 0), 0),
-      paused: isPaused(resolution, counts, restartMarks(resolution, restarts), today),
+      paused: isPaused(resolution, counts, restartMarks(resolution, restarts), today, rest),
+      resting: resolution.kind === "habit" && isRestPeriod(p, resolution.cadence, rest),
     };
   });
   return { today, items };
@@ -88,8 +107,8 @@ export async function getYearData() {
   const resolutions = await getActiveResolutions();
   const today = todayZurich();
   const ids = resolutions.map((r) => r.id);
-  const [checkins, restarts] = await Promise.all([loadCheckins(ids), loadRestarts(ids)]);
-  return { today, resolutions, checkins, restarts };
+  const [checkins, restarts, rest] = await Promise.all([loadCheckins(ids), loadRestarts(ids), getRestPeriods()]);
+  return { today, resolutions, checkins, restarts, rest };
 }
 
 // One resolution with all its check-ins, for the detail page.
@@ -97,9 +116,10 @@ export async function getResolutionHistory(id: string) {
   const resolution = await getResolution(id);
   if (!resolution) return null;
   const today = todayZurich();
-  const [checkins, restarts] = await Promise.all([
+  const [checkins, restarts, rest] = await Promise.all([
     loadCheckins([resolution.id]),
     loadRestarts([resolution.id]),
+    getRestPeriods(),
   ]);
-  return { today, resolution, checkins, restarts };
+  return { today, resolution, checkins, restarts, rest };
 }
