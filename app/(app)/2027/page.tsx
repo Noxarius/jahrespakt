@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { BookMarked, ChevronRight } from "lucide-react";
 import { Suspense } from "react";
 
 import { CardSkeleton } from "@/components/app/card-skeleton";
@@ -85,6 +87,17 @@ async function Overview() {
           </li>
         ))}
       </ul>
+      <Link
+        href="/tourenbuch"
+        className="panel flex items-center gap-3 rounded-3xl p-4 outline-none transition-colors hover:border-summit/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <BookMarked className="size-6 shrink-0 text-summit" aria-hidden />
+        <span className="flex flex-1 flex-col">
+          <span className="font-title text-2xl">Tourenbuch</span>
+          <span className="text-sm text-muted-foreground">Deine Hüttenstempel und Sonderstempel</span>
+        </span>
+        <ChevronRight className="size-5 text-ink/70" aria-hidden />
+      </Link>
       <LetterCard letter={letter} />
       <ArchiveList resolutions={archived} atLimit={limit.atLimit} />
     </>
