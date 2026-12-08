@@ -8,7 +8,7 @@ import { formatChf } from "@/lib/format";
 import { formatDateCh } from "@/lib/periods";
 import type { Resolution } from "@/lib/resolutions/types";
 
-import { StarMap } from "./star-map";
+import { TrailMap } from "./trail-map";
 
 // "12 Wochen geschafft" / "3 Monate geschafft".
 export function periodWord(cadence: Resolution["cadence"], n: number) {
@@ -22,7 +22,7 @@ function Summary({ resolution, stats }: { resolution: Resolution; stats: YearSta
     return (
       <>
         <p className="text-sm">
-          <span className="font-semibold text-amber-glow">{formatChf(stats.saved)}</span> von {formatChf(stats.goal)}{" "}
+          <span className="font-semibold text-summit">{formatChf(stats.saved)}</span> von {formatChf(stats.goal)}{" "}
           gespart · {percent} %
         </p>
         <ProgressBar value={stats.saved} max={stats.goal} label={`${percent} % des Sparziels`} />
@@ -38,13 +38,13 @@ function Summary({ resolution, stats }: { resolution: Resolution; stats: YearSta
   return (
     <div className="flex flex-col gap-1">
       <p className="text-sm">
-        <span className="font-title text-2xl text-amber-glow">{stats.done}</span>{" "}
+        <span className="font-title text-2xl text-summit">{stats.done}</span>{" "}
         {periodWord(resolution.cadence, stats.done)} geschafft
         <span className="text-muted-foreground"> · von {stats.counted} bisher</span>
       </p>
       {stats.sinceRestart !== null && (
-        <p className="text-sm text-cream/80">
-          🌱 Seit deinem Neustart: <span className="font-semibold text-cream">{stats.sinceRestart}</span>{" "}
+        <p className="text-sm text-ink/80">
+          🌱 Seit deinem Neustart: <span className="font-semibold text-ink">{stats.sinceRestart}</span>{" "}
           {periodWord(resolution.cadence, stats.sinceRestart)} geschafft
         </p>
       )}
@@ -62,9 +62,9 @@ export function YearCard({
   cells?: PeriodCell[];
 }) {
   return (
-    <article className="glass relative flex flex-col gap-3 rounded-3xl p-5">
+    <article className="panel relative flex flex-col gap-3 rounded-3xl p-5">
       <h2 className="flex items-center gap-3 pr-10">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/35 text-amber-glow">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-summit/35 text-summit">
           <CategoryIcon category={resolution.category} className="size-5" />
         </span>
         <Link
@@ -74,10 +74,10 @@ export function YearCard({
           {resolution.title}
         </Link>
       </h2>
-      <ChevronRight className="absolute top-6 right-5 size-5 text-cream/50" aria-hidden />
+      <ChevronRight className="absolute top-6 right-5 size-5 text-ink/70" aria-hidden />
       <Summary resolution={resolution} stats={stats} />
-      {cells && <StarMap cells={cells} cadence={resolution.cadence} />}
-      <p className="font-title text-lg text-cream/80">{encouragement(stats, resolution.cadence)}</p>
+      {cells && <TrailMap cells={cells} cadence={resolution.cadence} />}
+      <p className="font-title text-lg text-ink/80">{encouragement(stats, resolution.cadence)}</p>
     </article>
   );
 }

@@ -16,7 +16,7 @@ export default function AccountPage() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <p className="label-caps text-amber-glow">Einstellungen</p>
+        <p className="label-caps text-summit">Einstellungen</p>
         <h1 className="animate-rise font-title text-5xl">Dein Konto</h1>
       </div>
       <Suspense fallback={<CardSkeleton count={2} />}>
@@ -30,8 +30,8 @@ async function Account() {
   const user = await requireUser();
   return (
     <>
-      <div className="glass flex flex-col gap-3 rounded-3xl p-5">
-        <span className="label-caps text-cream/70">Angemeldet als</span>
+      <div className="panel flex flex-col gap-3 rounded-3xl p-5">
+        <span className="label-caps text-ink/70">Angemeldet als</span>
         <span className="text-lg break-all">{user.email}</span>
         <form action={signOut}>
           <Button type="submit" variant="outline" className="h-11 rounded-full px-4">
@@ -41,7 +41,7 @@ async function Account() {
         </form>
       </div>
 
-      <div className="glass flex flex-col gap-3 rounded-3xl p-5">
+      <div className="panel flex flex-col gap-3 rounded-3xl p-5">
         <h2 className="font-title text-2xl">Meine Daten exportieren</h2>
         <p className="text-sm text-muted-foreground">
           Alles, was wir über dich speichern – Profil, Vorsätze, Check-ins und Neustarts – als JSON-Datei.

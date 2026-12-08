@@ -86,13 +86,13 @@ export function InstallHint() {
   return (
     <aside
       aria-label="Jahrespakt als App installieren"
-      className="glass animate-rise relative mb-6 flex flex-col gap-3 rounded-3xl p-4 pr-12"
+      className="panel animate-rise relative mb-6 flex flex-col gap-3 rounded-3xl p-4 pr-12"
     >
       <button
         type="button"
         onClick={() => setMode(null)}
         aria-label="Hinweis schliessen"
-        className="absolute top-2 right-2 flex size-10 items-center justify-center rounded-full text-cream/60 outline-none hover:text-cream focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="absolute top-2 right-2 flex size-10 items-center justify-center rounded-full text-ink/70 outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <X className="size-4" aria-hidden />
       </button>
@@ -108,15 +108,15 @@ export function InstallHint() {
           </Button>
         </>
       ) : (
-        <ol className="flex flex-col gap-2 text-sm text-cream/85">
+        <ol className="flex flex-col gap-2 text-sm text-ink/85">
           <li className="flex items-center gap-2">
-            <span className="font-mono text-amber-glow">1</span>
-            Tippe unten auf <Share className="size-4 text-amber-glow" aria-label="Teilen" />
+            <span className="font-mono text-summit">1</span>
+            Tippe unten auf <Share className="size-4 text-summit" aria-label="Teilen" />
             <span className="font-medium">Teilen</span>
           </li>
           <li className="flex items-center gap-2">
-            <span className="font-mono text-amber-glow">2</span>
-            Wähle <SquarePlus className="size-4 text-amber-glow" aria-hidden />
+            <span className="font-mono text-summit">2</span>
+            Wähle <SquarePlus className="size-4 text-summit" aria-hidden />
             <span className="font-medium">«Zum Home-Bildschirm»</span>
           </li>
         </ol>

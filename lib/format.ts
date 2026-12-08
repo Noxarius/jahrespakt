@@ -15,3 +15,8 @@ export function formatChf(amount: number) {
 export function formatChfShort(amount: number) {
   return `CHF ${groupThousands(Math.round(amount).toString())}`;
 }
+
+// Altitude on the way to the summit, e.g. 1'240 m.
+export function formatMeters(metres: number) {
+  return `${groupThousands(Math.round(metres).toString())} m`;
+}

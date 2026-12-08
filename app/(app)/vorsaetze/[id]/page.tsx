@@ -9,7 +9,7 @@ import { HabitHistory } from "@/components/history/habit-history";
 import { SavingsHistory } from "@/components/history/savings-history";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
 import { buttonVariants } from "@/components/ui/button";
-import { StarMap } from "@/components/year/star-map";
+import { TrailMap } from "@/components/year/trail-map";
 import { periodWord } from "@/components/year/year-card";
 import { encouragement, periodCells, yearStats } from "@/lib/checkins/progress";
 import { getResolutionHistory } from "@/lib/checkins/queries";
@@ -26,7 +26,7 @@ export default function ResolutionPage({ params }: PageProps<"/vorsaetze/[id]">)
     <section className="flex flex-col gap-6">
       <Link
         href="/heute"
-        className="label-caps -ml-1 flex items-center gap-1 self-start rounded-full px-1 py-2 text-cream/70 hover:text-amber-glow"
+        className="label-caps -ml-1 flex items-center gap-1 self-start rounded-full px-1 py-2 text-ink/70 hover:text-summit"
       >
         <ChevronLeft className="size-4" aria-hidden />
         Heute
@@ -53,7 +53,7 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
   return (
     <>
       <header className="flex flex-col gap-3">
-        <span className="flex size-12 items-center justify-center rounded-full border border-amber-glow/40 text-amber-glow">
+        <span className="flex size-12 items-center justify-center rounded-full border border-summit/40 text-summit">
           <CategoryIcon category={resolution.category} className="size-6" />
         </span>
         <h1 className="animate-rise font-title text-4xl leading-tight break-words sm:text-5xl">{resolution.title}</h1>
@@ -69,19 +69,19 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
 
       {resolution.kind === "habit" ? (
         <>
-          <div className="glass flex flex-col gap-4 rounded-3xl p-5">
-            <span className="label-caps text-amber-glow">Dein Sternenhimmel 2027</span>
-            <StarMap cells={periodCells(resolution, checkins, today, restarts)} cadence={resolution.cadence} />
+          <div className="panel flex flex-col gap-4 rounded-3xl p-5">
+            <span className="label-caps text-summit">Dein Weg zum Gipfel 2027</span>
+            <TrailMap cells={periodCells(resolution, checkins, today, restarts)} cadence={resolution.cadence} />
             {stats.kind === "habit" && !stats.notStarted && (
               <p className="text-sm">
-                <span className="font-title text-2xl text-amber-glow">{stats.done}</span>{" "}
+                <span className="font-title text-2xl text-summit">{stats.done}</span>{" "}
                 {periodWord(resolution.cadence, stats.done)} geschafft
                 {stats.sinceRestart !== null && (
-                  <span className="text-cream/80"> · 🌱 seit deinem Neustart {stats.sinceRestart}</span>
+                  <span className="text-ink/80"> · 🌱 seit deinem Neustart {stats.sinceRestart}</span>
                 )}
               </p>
             )}
-            <p className="font-title text-lg text-cream/85">{encouragement(stats, resolution.cadence)}</p>
+            <p className="font-title text-lg text-ink/85">{encouragement(stats, resolution.cadence)}</p>
           </div>
           <div className="flex flex-col gap-2">
             <h2 className="font-title text-3xl">Verlauf</h2>

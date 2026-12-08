@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Azeret_Mono, Brygada_1918, Schibsted_Grotesk } from "next/font/google";
+import { Azeret_Mono, Barlow_Condensed, Schibsted_Grotesk } from "next/font/google";
 
-import { NightSky } from "@/components/brand/night-sky";
+import { MountainScape } from "@/components/brand/mountain-scape";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 
 import "./globals.css";
@@ -12,11 +12,11 @@ const bodyFont = Schibsted_Grotesk({
   subsets: ["latin"],
 });
 
-// Titles: Brygada 1918, a warm book serif with a hand-written italic.
-const titleFont = Brygada_1918({
+// Titles: Barlow Condensed, sturdy like the lettering on a trail signpost.
+const titleFont = Barlow_Condensed({
   variable: "--font-title",
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  weight: ["500", "600", "700"],
 });
 
 // Labels: typewriter-like mono for small uppercase captions.
@@ -34,13 +34,13 @@ export const metadata: Metadata = {
   applicationName: "Jahrespakt",
   // iOS home screen: icon, title and status bar of the installed app.
   icons: { icon: { url: "/icon.svg", type: "image/svg+xml" }, apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "Jahrespakt", statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: "Jahrespakt", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0B1026",
+  themeColor: "#DFE9EE",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -50,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bodyFont.variable} ${titleFont.variable} ${labelFont.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-full flex-col">
-        <NightSky />
+        <MountainScape />
         <ServiceWorker />
         <div className="relative z-10 flex min-h-full flex-1 flex-col">{children}</div>
       </body>

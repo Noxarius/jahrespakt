@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Minus } from "lucide-react";
 
 import { adjustCheckin } from "@/app/(app)/actions/checkins";
-import { WaxSeal } from "@/components/brand/wax-seal";
+import { TrailSign } from "@/components/brand/trail-sign";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
 import type { TodayItem } from "@/lib/checkins/queries";
 import { periodLabel } from "@/lib/periods";
@@ -113,7 +113,7 @@ export function HabitCard({
     <div
       className={cn(
         "relative overflow-hidden rounded-3xl backdrop-blur-xl transition-all duration-500",
-        done ? "glow-done border" : "glass",
+        done ? "panel-done border" : "panel",
       )}
     >
       <div className="relative">
@@ -124,13 +124,13 @@ export function HabitCard({
         className="flex min-h-28 w-full flex-col gap-3 rounded-3xl p-4 pr-14 pb-5 text-left outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] motion-safe:transition-transform"
       >
         <span className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/35 text-amber-glow">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-summit/35 text-summit">
             <CategoryIcon category={resolution.category} className="size-5" />
           </span>
           <span className="font-title text-2xl leading-tight break-words">{resolution.title}</span>
         </span>
         <Segments value={count} target={target} label={`${count} von ${target} ${label}`} />
-        <span className={cn("pr-10 text-sm", done ? "font-medium text-amber-glow" : "text-muted-foreground")}>
+        <span className={cn("pr-10 text-sm", done ? "font-medium text-summit" : "text-muted-foreground")}>
           {paused && !done ? `${count} von ${target} ${label}` : statusText(count, target, label, daysLeft)}
         </span>
       </button>
@@ -139,7 +139,7 @@ export function HabitCard({
           type="button"
           onClick={remove}
           aria-label={`Einen Check-in bei «${resolution.title}» entfernen`}
-          className="absolute right-2 bottom-2 flex size-11 items-center justify-center rounded-full text-cream/55 transition-colors outline-none hover:bg-cream/10 hover:text-cream focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="absolute right-2 bottom-2 flex size-11 items-center justify-center rounded-full text-ink/70 transition-colors outline-none hover:bg-ink/10 hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Minus className="size-4" aria-hidden />
         </button>
@@ -157,7 +157,7 @@ export function HabitCard({
       )}
       {stamp && (
         <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <WaxSeal text="Neu" className="animate-seal size-24" />
+          <TrailSign title="Neustart" detail="Neuer Weg, gleiches Ziel" className="animate-sign" />
         </div>
       )}
       <Sparks bursts={bursts} />

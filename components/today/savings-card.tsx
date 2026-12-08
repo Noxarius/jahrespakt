@@ -118,7 +118,7 @@ export function SavingsCard({
       ref={cardRef}
       className={cn(
         "relative overflow-hidden rounded-3xl backdrop-blur-xl transition-all duration-500",
-        done ? "glow-done border" : "glass",
+        done ? "panel-done border" : "panel",
       )}
     >
       {open ? (
@@ -135,7 +135,7 @@ export function SavingsCard({
             defaultValue={thisMonth > 0 ? String(thisMonth) : ""}
             placeholder={plan.monthStep.toFixed(2)}
             aria-describedby={`${inputId}-hint`}
-            className="h-12 bg-night/60 px-4 text-base md:text-base"
+            className="h-12 bg-white px-4 text-base md:text-base"
           />
           <p
             id={`${inputId}-hint`}
@@ -160,7 +160,7 @@ export function SavingsCard({
               value="clear"
               variant="ghost"
               disabled={pending}
-              className="h-11 self-start px-2 text-sm text-cream/70 hover:text-destructive"
+              className="h-11 self-start px-2 text-sm text-ink/70 hover:text-destructive"
             >
               Einzahlung entfernen
             </Button>
@@ -174,7 +174,7 @@ export function SavingsCard({
           className="flex min-h-28 w-full flex-col gap-3 rounded-2xl p-4 pr-14 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/35 text-amber-glow">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-summit/35 text-summit">
               <CategoryIcon category={resolution.category} className="size-5" />
             </span>
             <span className="font-title text-2xl leading-tight break-words">{resolution.title}</span>
@@ -185,19 +185,19 @@ export function SavingsCard({
               <span
                 key={m}
                 aria-hidden
-                className="absolute top-0 h-2.5 w-px bg-night/70"
+                className="absolute top-0 h-2.5 w-px bg-snow/70"
                 style={{ left: `${m}%` }}
               />
             ))}
           </span>
           <span className="text-sm">
-            <span className="font-semibold text-amber-glow">{formatChf(plan.saved)}</span>
+            <span className="font-semibold text-summit">{formatChf(plan.saved)}</span>
             <span className="text-muted-foreground">
               {" "}
               von {formatChf(goal)} · <span className="whitespace-nowrap">{plan.percent} %</span>
             </span>
           </span>
-          <span className={cn("text-sm", reached ? "font-medium text-amber-glow" : "text-cream/90")}>{outlook}</span>
+          <span className={cn("text-sm", reached ? "font-medium text-summit" : "text-ink/90")}>{outlook}</span>
           <span className="text-xs text-muted-foreground">
             {thisMonth > 0
               ? `Im ${month}: ${formatChf(thisMonth)} eingezahlt ✓`

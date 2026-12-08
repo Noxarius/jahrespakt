@@ -19,11 +19,11 @@ export default function YearPage() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <p className="label-caps text-amber-glow">Jahresübersicht</p>
+        <p className="label-caps text-summit">Jahresübersicht</p>
         <h1 className="animate-rise font-title text-5xl">Dein 2027</h1>
         <p className="text-muted-foreground">
-          Jeder Stern ist eine geschaffte Etappe. Verpasste ziehen nichts ab – vor einem Neustart werden sie
-          zur Pause.
+          Jede geschaffte Etappe bringt dich höher – bis auf 2&apos;027 m. Verpasste ziehen nichts ab, vor einem
+          Neustart werden sie zur Pause.
         </p>
       </div>
       <Suspense fallback={<CardSkeleton />}>
@@ -49,19 +49,19 @@ async function Overview() {
   }
 
   const stats = resolutions.map((r) => yearStats(r, checkins, today, restarts));
-  const stars = stats.reduce((n, s) => n + (s.kind === "habit" ? s.done : 0), 0);
+  const stages = stats.reduce((n, s) => n + (s.kind === "habit" ? s.done : 0), 0);
   const saved = stats.reduce((n, s) => n + (s.kind === "savings" ? s.saved : 0), 0);
 
   return (
     <>
-      <div className="glass grid grid-cols-2 divide-x divide-cream/10 rounded-3xl py-4 text-center">
+      <div className="panel grid grid-cols-2 divide-x divide-ink/10 rounded-3xl py-4 text-center">
         <div className="flex flex-col gap-1 px-3">
-          <span className="font-title text-4xl text-amber-glow">{stars}</span>
-          <span className="label-caps text-cream/70">{stars === 1 ? "Stern" : "Sterne"} gesammelt</span>
+          <span className="font-title text-4xl text-summit">{stages}</span>
+          <span className="label-caps text-ink/70">{stages === 1 ? "Etappe" : "Etappen"} geschafft</span>
         </div>
         <div className="flex flex-col gap-1 px-3">
-          <span className="font-title text-4xl text-amber-glow">{formatChf(saved).replace("CHF ", "")}</span>
-          <span className="label-caps text-cream/70">CHF gespart</span>
+          <span className="font-title text-4xl text-summit">{formatChf(saved).replace("CHF ", "")}</span>
+          <span className="label-caps text-ink/70">CHF gespart</span>
         </div>
       </div>
       <ul className="flex flex-col gap-3">

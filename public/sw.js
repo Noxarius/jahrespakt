@@ -2,7 +2,7 @@
 // personal pages are never cached (they hold private data and must be
 // fresh). Only the offline page is stored; it is shown when a page
 // navigation fails because the network is gone.
-const CACHE = "jahrespakt-v1";
+const CACHE = "jahrespakt-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png"];
 

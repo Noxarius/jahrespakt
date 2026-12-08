@@ -1,14 +1,14 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { Minus, Moon, Plus, Sprout } from "lucide-react";
+import { Minus, Plus, Signpost, Sprout } from "lucide-react";
 
 import { restartResolution } from "@/app/(app)/actions/restarts";
 import { Button } from "@/components/ui/button";
 import { MAX_TARGET, type Cadence } from "@/lib/resolutions/types";
 
 const stepButton =
-  "flex size-11 items-center justify-center rounded-full border border-cream/20 text-cream/85 outline-none transition-colors hover:border-amber-glow/60 hover:text-amber-glow focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-30";
+  "flex size-11 items-center justify-center rounded-full border border-ink/20 text-ink/85 outline-none transition-colors hover:border-summit/60 hover:text-summit focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-30";
 
 // Friendly fresh start after a missed period: tap 1 opens, tap 2 restarts.
 // The suggested goal is one less than before (at least 1).
@@ -44,15 +44,15 @@ export function RestartPrompt({
 
   if (!open) {
     return (
-      <div className="mx-4 mb-4 flex flex-col gap-3 rounded-2xl border border-cream/10 bg-night/40 p-4">
-        <p className="flex items-start gap-2 text-sm text-cream/90">
-          <Moon className="mt-0.5 size-4 shrink-0 text-amber-glow" aria-hidden />
+      <div className="mx-4 mb-4 flex flex-col gap-3 rounded-2xl border border-ink/10 bg-snow p-4">
+        <p className="flex items-start gap-2 text-sm text-ink/90">
+          <Signpost className="mt-0.5 size-4 shrink-0 text-pine" aria-hidden />
           {weekly ? "Letzte Woche" : "Letzter Monat"} lief&apos;s nicht? Kein Problem – starte neu.
         </p>
         <Button
           type="button"
           variant="outline"
-          className="h-11 self-start rounded-full border-amber-glow/50 px-5 text-amber-glow hover:text-amber-glow"
+          className="h-11 self-start rounded-full border-pine/50 px-5 text-pine hover:text-pine"
           onClick={() => setOpen(true)}
         >
           <Sprout aria-hidden />
@@ -65,7 +65,7 @@ export function RestartPrompt({
   return (
     <section
       aria-labelledby={headingId}
-      className="animate-rise mx-4 mb-4 flex flex-col gap-4 rounded-2xl border border-amber-glow/40 bg-night/60 p-4"
+      className="animate-rise mx-4 mb-4 flex flex-col gap-4 rounded-2xl border border-pine/40 bg-snow p-4"
     >
       <div className="flex flex-col gap-1">
         <h3 id={headingId} className="font-title text-xl leading-snug">
@@ -85,7 +85,7 @@ export function RestartPrompt({
         >
           <Minus className="size-4" aria-hidden />
         </button>
-        <output aria-live="polite" className="min-w-28 text-center font-title text-2xl text-amber-glow">
+        <output aria-live="polite" className="min-w-28 text-center font-title text-2xl text-pine">
           {goal}× {unit}
         </output>
         <button
@@ -105,7 +105,7 @@ export function RestartPrompt({
           autoFocus
           disabled={pending}
           onClick={confirm}
-          className="h-12 flex-1 text-base font-semibold shadow-[0_0_24px_rgb(255_181_71/0.35)]"
+          className="h-12 flex-1 bg-pine text-base font-semibold text-white shadow-[0_8px_20px_-8px_rgb(47_107_79/0.6)] hover:bg-pine/85"
         >
           <Sprout aria-hidden />
           {pending ? "Wird gestartet …" : "Neu starten"}
