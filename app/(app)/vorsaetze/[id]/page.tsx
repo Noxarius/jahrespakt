@@ -11,11 +11,13 @@ import { CategoryIcon } from "@/components/resolutions/category-icon";
 import { PlanLine } from "@/components/resolutions/plan-line";
 import { WhyQuote } from "@/components/resolutions/why-quote";
 import { RestPanel } from "@/components/rest/rest-panel";
+import { JournalList } from "@/components/journal/journal-list";
 import { buttonVariants } from "@/components/ui/button";
 import { TrailMap } from "@/components/year/trail-map";
 import { periodWord } from "@/components/year/year-card";
 import { encouragement, periodCells, yearStats } from "@/lib/checkins/progress";
 import { getResolutionHistory } from "@/lib/checkins/queries";
+import { getJournalEntries } from "@/lib/journal/queries";
 import { firstEditablePeriod, periodStart, periodStartsBetween } from "@/lib/periods";
 import { describeStep } from "@/lib/resolutions/describe";
 import { remainingMonths2027 } from "@/lib/resolutions/savings";
@@ -52,6 +54,7 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
   const starts = periodStartsBetween(firstEditablePeriod(resolution.start_date, today, cadence), today, cadence).reverse();
   const byPeriod = new Map(checkins.map((c) => [c.period_start, c]));
   const stats = yearStats(resolution, checkins, today, restarts, rest);
+  const journal = resolution.kind === "habit" ? await getJournalEntries(resolution.id) : [];
 
   return (
     <>
@@ -116,6 +119,7 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
             current={current}
             rows={starts.map((start) => ({ start, count: byPeriod.get(start)?.count ?? 0 }))}
           />
+          <JournalList resolutionId={resolution.id} cadence={resolution.cadence} entries={journal} />
           <RestPanel periods={rest} today={today} />
         </>
       ) : (

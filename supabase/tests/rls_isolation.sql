@@ -123,6 +123,17 @@ begin
   exception when insufficient_privilege then null;
   end;
 
+  -- Gipfelbuch (Phase 5): one line per resolution and period.
+  insert into public.journal_entries (resolution_id, period_start, text) values (res_a, date '2027-01-04', 'Zäh, aber geschafft');
+  begin
+    insert into public.journal_entries (resolution_id, period_start, text) values (res_a, date '2027-01-04', 'Doppelt');
+    raise exception 'RLS FAIL: two journal lines for the same period';
+  exception when unique_violation then null;
+  end;
+  update public.journal_entries set text = 'Zäh, aber oben' where resolution_id = res_a;
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'RLS FAIL: A could not edit the journal line'; end if;
+
   -- A must not be able to grant themselves premium.
   begin
     update public.profiles set is_premium = true where id = user_a;
@@ -166,6 +177,20 @@ begin
     insert into public.stamps (user_id, code) values (user_a, 'hut-169');
     raise exception 'RLS FAIL: user B gave A a stamp';
   exception when insufficient_privilege then null;
+  end;
+
+  select count(*) into n from public.journal_entries;
+  if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s journal lines', n; end if;
+  update public.journal_entries set text = 'hacked';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'RLS FAIL: user B edited A''s journal'; end if;
+  delete from public.journal_entries;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'RLS FAIL: user B deleted A''s journal'; end if;
+  begin
+    insert into public.journal_entries (resolution_id, period_start, text) values (res_a, date '2027-01-11', 'fremd');
+    raise exception 'RLS FAIL: user B wrote into A''s journal';
+  exception when foreign_key_violation then null;
   end;
 
   -- B has no resolution yet: no letter before the first pact (Phase 4).
@@ -240,6 +265,11 @@ begin
     raise exception 'RLS FAIL: anon can read stamps';
   exception when insufficient_privilege then null;
   end;
+  begin
+    select count(*) into n from public.journal_entries;
+    raise exception 'RLS FAIL: anon can read the journal';
+  exception when insufficient_privilege then null;
+  end;
 
   reset role;
 
@@ -259,6 +289,8 @@ begin
   if n <> 0 then raise exception 'RLS FAIL: rest periods survived the account deletion'; end if;
   select count(*) into n from public.stamps where user_id = user_a;
   if n <> 0 then raise exception 'RLS FAIL: stamps survived the account deletion'; end if;
+  select count(*) into n from public.journal_entries where user_id = user_a;
+  if n <> 0 then raise exception 'RLS FAIL: journal survived the account deletion'; end if;
 end;
 $$;
 

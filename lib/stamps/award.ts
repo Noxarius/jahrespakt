@@ -23,11 +23,10 @@ export async function awardStamps(userId: string): Promise<string[]> {
     supabase.from("restarts").select("resolution_id, restarted_at, previous_target, new_target").eq("user_id", userId),
     supabase.from("rest_periods").select("starts_on, ends_on").eq("user_id", userId),
     supabase.from("letters").select("id", { count: "exact", head: true }).eq("user_id", userId),
-    // Gipfelbuch entries follow with the journal table.
-    Promise.resolve(0),
+    supabase.from("journal_entries").select("id", { count: "exact", head: true }).eq("user_id", userId),
     supabase.from("stamps").select("code").eq("user_id", userId),
   ]);
-  const failed = [resolutions, checkins, restarts, rest, letters, stamps].find((r) => r.error);
+  const failed = [resolutions, checkins, restarts, rest, letters, journal, stamps].find((r) => r.error);
   if (failed?.error) {
     console.error("award stamps: load failed", failed.error.code, failed.error.message);
     return [];
@@ -41,7 +40,7 @@ export async function awardStamps(userId: string): Promise<string[]> {
       restarts: (restarts.data ?? []) as RestartRow[],
       rest: (rest.data ?? []) as RestRow[],
       hasLetter: (letters.count ?? 0) > 0,
-      journalCount: journal,
+      journalCount: journal.count ?? 0,
     },
     todayZurich(),
   );

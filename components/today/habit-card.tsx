@@ -101,6 +101,7 @@ export function HabitCard({
         ? `🎉 ${unit} geschafft: ${resolution.title} · +${gain} m`
         : `✓ ${next} von ${target} ${label}`,
       onUndo: () => send(-1, reached),
+      journal: reached ? { resolutionId: resolution.id, periodStart } : undefined,
     });
   }
 
