@@ -19,6 +19,7 @@ const habit: Resolution = {
   status: "active",
   why_text: null,
   plan_text: null,
+  is_shared: false,
 };
 const weeks = ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08"];
 const checkins: CheckinRow[] = weeks.map((period_start) => ({ resolution_id: "h", period_start, count: 1, amount_chf: null }));

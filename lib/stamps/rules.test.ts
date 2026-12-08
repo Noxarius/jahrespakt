@@ -19,6 +19,7 @@ const habit: Resolution = {
   status: "active",
   why_text: null,
   plan_text: null,
+  is_shared: false,
 };
 const savings: Resolution = { ...habit, id: "s", kind: "savings", cadence: "monthly", target_per_period: null, savings_target_chf: 1000 };
 

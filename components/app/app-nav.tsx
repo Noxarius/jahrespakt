@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookMarked, MountainSnow, Plus, Sun, type LucideIcon } from "lucide-react";
+import { BookMarked, MountainSnow, Plus, Sun, Users, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -12,12 +12,13 @@ const LINKS: NavItem[] = [
   { href: "/heute", label: "Heute", icon: Sun },
   { href: "/2027", label: "2027", icon: MountainSnow },
   { href: "/tourenbuch", label: "Tourenbuch", icon: BookMarked },
+  { href: "/seilschaft", label: "Seilschaft", icon: Users },
 ];
 
 const NEW: NavItem = { href: "/mein-2027", label: "Neu", icon: Plus };
 
 function isActive(pathname: string | null, href: string) {
-  return pathname === href;
+  return pathname === href || (href === "/seilschaft" && !!pathname?.startsWith("/seilschaft/"));
 }
 
 // Rendered inside <Suspense>: the static fallback has no active link.
@@ -93,6 +94,7 @@ export function BottomNavLinks({ pathname }: { pathname: string | null }) {
         {item(NEW, true)}
         {item(LINKS[1])}
         {item(LINKS[2])}
+        {item(LINKS[3])}
       </div>
     </nav>
   );

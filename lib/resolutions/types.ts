@@ -45,6 +45,8 @@ export type Resolution = {
   why_text: string | null;
   // If-then plan, e.g. "Mo und Do nach der Arbeit" – shown small on the card.
   plan_text: string | null;
+  // Opt-in: visible to the user's rope (title and current status only).
+  is_shared: boolean;
 };
 
 // Editable values shared by the onboarding wizard and the edit form.

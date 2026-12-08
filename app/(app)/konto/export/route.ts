@@ -8,15 +8,15 @@ export async function GET() {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const [profile, resolutions, checkins, restarts, letters, restPeriods, stamps, journal] = await Promise.all([
+  const [profile, resolutions, checkins, restarts, letters, restPeriods, stamps, journal, ropes, memberships, invites] = await Promise.all([
     supabase
       .from("profiles")
-      .select("display_name, is_premium, premium_until, reminder_time, created_at")
+      .select("display_name, is_premium, premium_until, reminder_time, peak_altitude, created_at")
       .eq("id", user.id)
       .maybeSingle(),
     supabase
       .from("resolutions")
-      .select("id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status, why_text, plan_text, created_at")
+      .select("id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status, why_text, plan_text, is_shared, created_at")
       .order("created_at"),
     supabase
       .from("checkins")
@@ -28,9 +28,16 @@ export async function GET() {
     supabase.from("rest_periods").select("starts_on, ends_on, reason, created_at").order("starts_on"),
     supabase.from("stamps").select("code, earned_at").order("earned_at"),
     supabase.from("journal_entries").select("resolution_id, period_start, text, created_at").order("period_start"),
+    supabase.from("ropes").select("id, name, owner_id, created_at").order("created_at"),
+    // Only your own memberships (owners may read their members' rows too).
+    supabase.from("rope_members").select("rope_id, role, joined_at").eq("user_id", user.id).order("joined_at"),
+    // Invites you created – never the token or its hash.
+    supabase.from("rope_invites").select("rope_id, expires_at, used_at, created_at").order("created_at"),
   ]);
 
-  const failed = [profile, resolutions, checkins, restarts, letters, restPeriods, stamps, journal].find((result) => result.error);
+  const failed = [profile, resolutions, checkins, restarts, letters, restPeriods, stamps, journal, ropes, memberships, invites].find(
+    (result) => result.error,
+  );
   if (failed?.error) {
     console.error("export failed", failed.error.code, failed.error.message);
     return new Response("Der Export hat nicht geklappt. Versuch es bitte nochmals.", { status: 500 });
@@ -47,6 +54,10 @@ export async function GET() {
     rest_periods: restPeriods.data,
     stamps: stamps.data,
     journal_entries: journal.data,
+    // Your ropes: names only; other members' data is theirs, not yours.
+    ropes: (ropes.data ?? []).map((r) => ({ id: r.id, name: r.name, owned_by_you: r.owner_id === user.id, created_at: r.created_at })),
+    rope_memberships: memberships.data,
+    rope_invites: invites.data,
   };
 
   return new Response(JSON.stringify(body, null, 2), {

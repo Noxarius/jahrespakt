@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { INVITE_COOKIE, INVITE_COOKIE_OPTIONS, INVITE_PATH } from "@/lib/ropes/invite-cookie";
+
 import { getSupabaseEnv } from "./env";
 
 // Public pages. Everything else (the app/(app) area) requires a session:
@@ -59,6 +61,13 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!isLoggedIn && !isPublic(pathname)) {
+    // Invite link while logged out: remember it and come back after login.
+    const invite = INVITE_PATH.exec(pathname)?.[1];
+    if (invite) {
+      const redirect = redirectWithCookies(request, response, LOGIN_PATH, "einladung=1");
+      redirect.cookies.set(INVITE_COOKIE, invite, INVITE_COOKIE_OPTIONS);
+      return redirect;
+    }
     return redirectWithCookies(request, response, LOGIN_PATH);
   }
 
@@ -74,10 +83,11 @@ function redirectWithCookies(
   request: NextRequest,
   sessionResponse: NextResponse,
   pathname: string,
+  search = "",
 ) {
   const target = request.nextUrl.clone();
   target.pathname = pathname;
-  target.search = "";
+  target.search = search;
   const redirect = NextResponse.redirect(target);
   for (const cookie of sessionResponse.cookies.getAll()) {
     redirect.cookies.set(cookie);
