@@ -9,7 +9,14 @@ export function Hero() {
         <p className="label-caps animate-rise text-summit">Aufbruch am 27.12.2026 · Ziel: Gipfel 2027</p>
 
         <h1 className="animate-rise mt-6 font-title text-[4.25rem] leading-[0.95] text-balance [animation-delay:120ms] sm:text-8xl">
-          <span className="text-alpenglow pr-2">2027</span>
+          <span className="relative inline-block">
+            <span className="text-alpenglow pr-2">2027</span>
+            <span className="label-caps absolute top-2 -right-3 translate-x-full text-[0.6rem] leading-tight text-ink/70 sm:top-4 sm:text-xs">
+              2&apos;027 m
+              <br />
+              ü. M.
+            </span>
+          </span>
           <span className="block">packen wir&apos;s an</span>
         </h1>
 

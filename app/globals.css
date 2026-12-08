@@ -237,3 +237,28 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Expedition route: the walked trail draws itself, "Du" appears after it. */
+.route-draw {
+  animation: route-draw 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.2s both;
+  transition: stroke-dashoffset 1.2s ease;
+}
+.route-you { animation: rise-in 0.6s ease-out 1.6s both; }
+.route-pulse { animation: route-pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes route-draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes route-pulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* "+39 m" floating up from a card when a stage is reached. */
+@keyframes gain-up {
+  0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+  15% { transform: translate(-50%, -8px) scale(1.05); opacity: 1; }
+  100% { transform: translate(-50%, -64px) scale(1); opacity: 0; }
+}
+.animate-gain { animation: gain-up 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }

@@ -1,3 +1,4 @@
+import { SUMMIT_M } from "@/lib/checkins/altitude";
 import type { PeriodCell } from "@/lib/checkins/progress";
 import { formatMeters } from "@/lib/format";
 import { periodTitle } from "@/lib/periods";
@@ -5,7 +6,6 @@ import type { Cadence } from "@/lib/resolutions/types";
 import { cn } from "@/lib/utils";
 
 const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-const SUMMIT_M = 2027;
 
 const STATE_TEXT: Record<PeriodCell["state"], string> = {
   reached: "geschafft",

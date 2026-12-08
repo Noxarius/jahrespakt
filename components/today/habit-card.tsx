@@ -7,6 +7,7 @@ import { Minus } from "lucide-react";
 import { adjustCheckin } from "@/app/(app)/actions/checkins";
 import { TrailSign } from "@/components/brand/trail-sign";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
+import { stageGain } from "@/lib/checkins/altitude";
 import type { TodayItem } from "@/lib/checkins/queries";
 import { periodLabel } from "@/lib/periods";
 import { cn } from "@/lib/utils";
@@ -52,12 +53,18 @@ export function HabitCard({
   const [bursts, setBursts] = useState<Burst[]>([]);
   const burstId = useRef(0);
   const router = useRouter();
+  const [gains, setGains] = useState<number[]>([]);
+  const gain = stageGain(resolution.cadence);
 
-  function send(delta: 1 | -1) {
+  // `refresh` re-renders the expedition panorama when a stage is gained or lost.
+  function send(delta: 1 | -1, refresh = false) {
     onCount(delta);
     const task = async () => {
       const result = await adjustCheckin(resolution.id, periodStart, delta, true);
-      if (result.status === "ok") return;
+      if (result.status === "ok") {
+        if (refresh) router.refresh();
+        return;
+      }
       onCount(-delta);
       if (result.status === "stale") {
         onToast({ message: "Eine neue Periode hat begonnen – wir laden kurz neu." });
@@ -83,18 +90,29 @@ export function HabitCard({
     const next = count + 1;
     const reached = next === target;
     sparkle(event, reached);
+    if (reached) climb();
     navigator.vibrate?.(reached ? [12, 60, 24] : 10);
-    send(1);
+    send(1, reached);
     onToast({
-      message: reached ? `🎉 ${unit} geschafft: ${resolution.title}` : `✓ ${next} von ${target} ${label}`,
-      onUndo: () => send(-1),
+      message: reached
+        ? `🎉 ${unit} geschafft: ${resolution.title} · +${gain} m`
+        : `✓ ${next} von ${target} ${label}`,
+      onUndo: () => send(-1, reached),
     });
+  }
+
+  // "+39 m" rises from the card: the stage brings you higher.
+  function climb() {
+    const id = (burstId.current += 1);
+    setGains((g) => [...g, id]);
+    setTimeout(() => setGains((g) => g.filter((x) => x !== id)), 1700);
   }
 
   function remove() {
     if (count <= 0) return;
-    send(-1);
-    onToast({ message: `−1 · jetzt ${count - 1} von ${target} ${label}`, onUndo: () => send(1) });
+    const lost = count === target;
+    send(-1, lost);
+    onToast({ message: `−1 · jetzt ${count - 1} von ${target} ${label}`, onUndo: () => send(1, lost) });
   }
 
   function restarted(goal: number) {
@@ -161,6 +179,15 @@ export function HabitCard({
         </div>
       )}
       <Sparks bursts={bursts} />
+      {gains.map((id) => (
+        <span
+          key={id}
+          aria-hidden
+          className="animate-gain pointer-events-none absolute top-6 left-1/2 rounded-full bg-ink px-3 py-1 font-title text-2xl text-sign shadow-lg"
+        >
+          +{gain} m
+        </span>
+      ))}
       <DetailLink id={resolution.id} title={resolution.title} />
     </div>
   );

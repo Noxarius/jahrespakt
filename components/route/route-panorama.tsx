@@ -1,0 +1,121 @@
+import { SUMMIT_M } from "@/lib/checkins/altitude";
+import { formatMeters } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+import { altitudeY, BASE_Y, pointAt, ROUTE_D } from "./route-geometry";
+
+const CONTOURS = [500, 1000, 1500];
+const HUTS = Array.from({ length: 11 }, (_, i) => (i + 1) / 12);
+const MONO = "var(--font-label), ui-monospace, monospace";
+
+// Expedition 2027: a mountain with a switchback trail. The trail is drawn
+// in red up to your altitude, "Du" marks where you stand, monthly huts line
+// the way and the flag waits at 2'027 m. Decorative SVG; the numbers are
+// given as text next to it.
+export function RoutePanorama({ altitude, className }: { altitude: number; className?: string }) {
+  const share = Math.min(1, altitude / SUMMIT_M);
+  const here = pointAt(share);
+  const labelLeft = here.x > 200;
+  const label = altitude >= SUMMIT_M ? "Gipfel!" : altitude === 0 ? "Du" : `Du · ${formatMeters(altitude)}`;
+  const labelW = label.length * 6.2 + 14;
+
+  return (
+    <svg viewBox="0 0 360 240" aria-hidden className={cn("w-full", className)}>
+      <defs>
+        <linearGradient id="rp-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#dbe7ed" />
+          <stop offset="100%" stopColor="#f7ead9" />
+        </linearGradient>
+        <linearGradient id="rp-rock" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#8ea6b3" />
+          <stop offset="100%" stopColor="#5f7988" />
+        </linearGradient>
+      </defs>
+
+      <rect width="360" height="240" fill="url(#rp-sky)" />
+      <circle cx="312" cy="34" r="18" fill="#f4b677" fillOpacity="0.55" />
+      <path d="M0 240 L0 150 L48 120 L90 150 L130 112 L170 140 V240 Z" fill="#c9d7de" />
+
+      {/* The mountain */}
+      <path d="M0 240 L40 206 L90 172 L140 128 L190 82 L250 30 L300 88 L330 108 L360 136 V240 Z" fill="url(#rp-rock)" />
+      <path d="M250 30 L300 88 L330 108 L360 136 V240 L262 240 Z" fill="#1b2a33" fillOpacity="0.12" />
+      <path d="M226 52 L250 30 L274 58 L262 64 L250 54 L238 66 Z" fill="#f6f3ec" />
+
+      {/* Contour lines with their altitude, like on a hiking map */}
+      {CONTOURS.map((m) => {
+        const y = altitudeY(m / SUMMIT_M);
+        return (
+          <g key={m}>
+            <line x1="0" x2="360" y1={y} y2={y} stroke="#1b2a33" strokeOpacity="0.14" strokeDasharray="2 4" />
+            <text x="356" y={y - 3} textAnchor="end" fontSize="8" fontFamily={MONO} fill="#1b2a33" fillOpacity="0.55">
+              {formatMeters(m)}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Trail ahead (dotted) and the part already walked (red, drawn in) */}
+      <path d={ROUTE_D} fill="none" stroke="#f6f3ec" strokeOpacity="0.85" strokeWidth="2" strokeDasharray="1 5" strokeLinecap="round" strokeLinejoin="round" />
+      {share > 0 && (
+        <path
+          d={ROUTE_D}
+          pathLength={1}
+          fill="none"
+          stroke="#b93a1e"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="1 1"
+          className="route-draw"
+          style={{ strokeDashoffset: 1 - here.walked }}
+        />
+      )}
+
+      {/* Monthly huts along the way */}
+      {HUTS.map((h) => {
+        const p = pointAt(h);
+        const passed = h <= share;
+        return (
+          <rect
+            key={h}
+            x={p.x - 2.5}
+            y={p.y - 2.5}
+            width="5"
+            height="5"
+            transform={`rotate(45 ${p.x} ${p.y})`}
+            fill={passed ? "#b93a1e" : "#f6f3ec"}
+            stroke="#1b2a33"
+            strokeOpacity="0.5"
+            strokeWidth="0.8"
+          />
+        );
+      })}
+
+      {/* Summit flag */}
+      <line x1="250" y1="31" x2="250" y2="8" stroke="#1b2a33" strokeWidth="1.6" />
+      <path className="animate-flag" d="M250.8 8 L266 12.5 L250.8 17 Z" fill="#b93a1e" />
+      <text x="228" y="20" textAnchor="end" fontSize="9" fontFamily={MONO} fill="#1b2a33" fillOpacity="0.75">
+        {formatMeters(SUMMIT_M)}
+      </text>
+
+      {/* Base camp (hidden while "Du" stands there) */}
+      {share > 0.1 && (
+      <text x="8" y={BASE_Y - 8} fontSize="8" fontFamily={MONO} fill="#1b2a33" fillOpacity="0.6">
+        BASISLAGER
+      </text>
+      )}
+
+      {/* You are here */}
+      <g className="route-you">
+        <circle cx={here.x} cy={here.y} r="9" fill="#b93a1e" fillOpacity="0.25" className="route-pulse" />
+        <circle cx={here.x} cy={here.y} r="5" fill="#b93a1e" stroke="#fff" strokeWidth="2" />
+        <g transform={`translate(${labelLeft ? here.x - labelW - 10 : here.x + 10} ${here.y - 22})`}>
+          <rect width={labelW} height="16" rx="8" fill="#1b2a33" />
+          <text x={labelW / 2} y="11" textAnchor="middle" fontSize="9" fontFamily={MONO} fill="#f6f3ec">
+            {label}
+          </text>
+        </g>
+      </g>
+    </svg>
+  );
+}
