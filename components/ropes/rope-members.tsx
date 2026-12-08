@@ -2,17 +2,11 @@ import { UserMinus } from "lucide-react";
 
 import { removeMember } from "@/app/(app)/actions/ropes";
 import { formatMeters } from "@/lib/format";
-import { STATUS_LABELS, type RopeMember, type SharedStatus } from "@/lib/ropes/types";
+import { STATUS_LABELS, type RopeMember } from "@/lib/ropes/types";
 import { cn } from "@/lib/utils";
 
 import { ConfirmSubmit } from "./confirm-submit";
-
-const STATUS_STYLE: Record<SharedStatus, string> = {
-  geschafft: "bg-summit/15 text-summit",
-  unterwegs: "bg-ink/10 text-ink",
-  pause: "bg-sky/30 text-ink",
-  rast: "bg-pine/15 text-pine",
-};
+import { STATUS_STYLE } from "./status-style";
 
 // Members with their altitude and shared resolutions (title + status only).
 export function RopeMembers({ ropeId, members, isOwner }: { ropeId: string; members: RopeMember[]; isOwner: boolean }) {

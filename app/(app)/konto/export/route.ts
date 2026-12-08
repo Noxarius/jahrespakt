@@ -8,7 +8,7 @@ export async function GET() {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const [profile, resolutions, checkins, restarts, letters, restPeriods, stamps, journal, ropes, memberships, invites] = await Promise.all([
+  const [profile, resolutions, checkins, restarts, letters, restPeriods, stamps, journal, ropes, memberships, invites, nudges] = await Promise.all([
     supabase
       .from("profiles")
       .select("display_name, is_premium, premium_until, reminder_time, peak_altitude, created_at")
@@ -33,9 +33,10 @@ export async function GET() {
     supabase.from("rope_members").select("rope_id, role, joined_at").eq("user_id", user.id).order("joined_at"),
     // Invites you created – never the token or its hash.
     supabase.from("rope_invites").select("rope_id, expires_at, used_at, created_at").order("created_at"),
+    supabase.from("nudges").select("rope_id, from_user, message_code, created_at, seen_at").order("created_at"),
   ]);
 
-  const failed = [profile, resolutions, checkins, restarts, letters, restPeriods, stamps, journal, ropes, memberships, invites].find(
+  const failed = [profile, resolutions, checkins, restarts, letters, restPeriods, stamps, journal, ropes, memberships, invites, nudges].find(
     (result) => result.error,
   );
   if (failed?.error) {
@@ -58,6 +59,14 @@ export async function GET() {
     ropes: (ropes.data ?? []).map((r) => ({ id: r.id, name: r.name, owned_by_you: r.owner_id === user.id, created_at: r.created_at })),
     rope_memberships: memberships.data,
     rope_invites: invites.data,
+    // Zupfer you sent and received – without the other person's id.
+    nudges: (nudges.data ?? []).map((n) => ({
+      direction: n.from_user === user.id ? "gesendet" : "erhalten",
+      rope_id: n.rope_id,
+      message_code: n.message_code,
+      created_at: n.created_at,
+      seen_at: n.seen_at,
+    })),
   };
 
   return new Response(JSON.stringify(body, null, 2), {
