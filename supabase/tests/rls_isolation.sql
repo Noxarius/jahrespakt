@@ -1,4 +1,4 @@
--- RLS isolation check (Phase 2a, extended in 2c and 3a). Run in the Supabase SQL Editor.
+-- RLS isolation check (Phase 2a, extended in 2c, 3a and 3b). Run in the Supabase SQL Editor.
 -- Creates two temporary test users, writes data as user A and checks that
 -- user B and anonymous visitors cannot read or change it.
 -- Everything runs in one transaction and is rolled back: nothing is kept.
@@ -42,6 +42,30 @@ begin
   if n <> 1 then raise exception 'RLS FAIL: restart by A was not logged'; end if;
   select target_per_period into n from public.resolutions where id = res_a;
   if n <> 1 then raise exception 'RLS FAIL: restart did not set the new goal'; end if;
+
+  -- Free limit (Phase 3b): A may have 3 active resolutions, not a 4th.
+  insert into public.resolutions (title, category, kind, cadence, target_per_period)
+  values ('Test A: Limit 2', 'andere', 'habit', 'weekly', 1),
+         ('Test A: Limit 3', 'andere', 'habit', 'weekly', 1);
+  begin
+    insert into public.resolutions (title, category, kind, cadence, target_per_period)
+    values ('Test A: Limit 4', 'andere', 'habit', 'weekly', 1);
+    raise exception 'RLS FAIL: free limit allowed a 4th active resolution';
+  -- Our own FAIL is also a raise_exception: only swallow the limit error.
+  exception when raise_exception then
+    if sqlerrm <> 'free_limit_reached' then raise; end if;
+  end;
+  -- Archived ones do not count, but restoring one must not exceed the limit.
+  update public.resolutions set status = 'archived' where title = 'Test A: Limit 3';
+  insert into public.resolutions (title, category, kind, cadence, target_per_period)
+  values ('Test A: Limit 3b', 'andere', 'habit', 'weekly', 1);
+  begin
+    update public.resolutions set status = 'active' where title = 'Test A: Limit 3';
+    raise exception 'RLS FAIL: restoring exceeded the free limit';
+  -- Our own FAIL is also a raise_exception: only swallow the limit error.
+  exception when raise_exception then
+    if sqlerrm <> 'free_limit_reached' then raise; end if;
+  end;
 
   -- A must not be able to grant themselves premium.
   begin

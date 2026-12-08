@@ -69,8 +69,11 @@ export const resolutionIdSchema = z.uuid();
 export type ResolutionField = "title" | "category" | "kind" | "cadence" | "target" | "savings_target";
 
 export type ResolutionFormState = {
-  status: "idle" | "success" | "error";
+  // "limit": the free plan's 3 active resolutions are reached.
+  status: "idle" | "success" | "error" | "limit";
   message: string;
+  // After a successful create: no further free resolution possible.
+  atLimit?: boolean;
   fieldErrors?: Partial<Record<ResolutionField, string>>;
 };
 

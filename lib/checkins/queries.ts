@@ -14,6 +14,8 @@ export type TodayItem = {
   periodStart: string;
   count: number;
   amountChf: number;
+  // Savings: everything deposited so far (all months).
+  savedTotal: number;
   // Last period missed its goal: the card offers a fresh start.
   paused: boolean;
 };
@@ -50,7 +52,8 @@ export async function getTodayItems(): Promise<{ today: string; items: TodayItem
   const today = todayZurich();
   const current = (r: Resolution) => periodStart(today, r.kind === "savings" ? "monthly" : r.cadence);
   const ids = resolutions.map((r) => r.id);
-  const [checkins, restarts] = await Promise.all([
+  const savingsIds = resolutions.filter((r) => r.kind === "savings").map((r) => r.id);
+  const [checkins, restarts, savingsRows] = await Promise.all([
     loadCheckins(ids, [
       periodStart(today, "weekly"),
       periodStart(today, "monthly"),
@@ -58,6 +61,7 @@ export async function getTodayItems(): Promise<{ today: string; items: TodayItem
       previousPeriodStart(today, "monthly"),
     ]),
     loadRestarts(ids),
+    loadCheckins(savingsIds),
   ]);
 
   const items = resolutions.map((resolution) => {
@@ -70,6 +74,9 @@ export async function getTodayItems(): Promise<{ today: string; items: TodayItem
       periodStart: p,
       count: row?.count ?? 0,
       amountChf: Number(row?.amount_chf ?? 0),
+      savedTotal: savingsRows
+        .filter((c) => c.resolution_id === resolution.id)
+        .reduce((sum, c) => sum + Number(c.amount_chf ?? 0), 0),
       paused: isPaused(resolution, counts, restartMarks(resolution, restarts), today),
     };
   });

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
 
 import { signOut } from "@/app/(app)/actions/auth";
 import { WaxSeal } from "@/components/brand/wax-seal";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 import { AppNav, NavLinks } from "./app-nav";
 
@@ -24,6 +24,14 @@ export function AppHeader() {
           <Suspense fallback={<NavLinks pathname={null} />}>
             <AppNav />
           </Suspense>
+          <Link
+            href="/konto"
+            aria-label="Konto und Einstellungen"
+            className={buttonVariants({ variant: "ghost", className: "h-10 px-3 text-sm" })}
+          >
+            <UserRound aria-hidden />
+            <span className="hidden sm:inline">Konto</span>
+          </Link>
           <form action={signOut}>
             <Button type="submit" variant="ghost" className="h-10 px-3 text-sm" aria-label="Abmelden">
               <LogOut aria-hidden />

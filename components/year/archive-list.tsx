@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { Resolution } from "@/lib/resolutions/types";
 
 // Archived resolutions can always come back (with all their progress).
-export function ArchiveList({ resolutions }: { resolutions: Resolution[] }) {
+export function ArchiveList({ resolutions, atLimit }: { resolutions: Resolution[]; atLimit: boolean }) {
   if (resolutions.length === 0) return null;
   return (
     <details className="glass group rounded-3xl p-5">
@@ -19,7 +19,12 @@ export function ArchiveList({ resolutions }: { resolutions: Resolution[] }) {
             <span className="flex-1 text-sm text-cream/80">{resolution.title}</span>
             <form action={restoreResolution}>
               <input type="hidden" name="id" value={resolution.id} />
-              <Button type="submit" variant="ghost" className="h-11 px-3 text-sm text-amber-glow hover:text-amber-glow">
+              <Button
+                type="submit"
+                variant="ghost"
+                disabled={atLimit}
+                className="h-11 px-3 text-sm text-amber-glow hover:text-amber-glow"
+              >
                 <ArchiveRestore aria-hidden />
                 Zurückholen
               </Button>
@@ -27,7 +32,11 @@ export function ArchiveList({ resolutions }: { resolutions: Resolution[] }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-muted-foreground">Dein Fortschritt bleibt beim Archivieren erhalten.</p>
+      <p className="mt-3 text-xs text-muted-foreground">
+        {atLimit
+          ? "Du hast schon 3 aktive Vorsätze (Gratis-Limit). Archiviere zuerst einen anderen – Premium kommt bald."
+          : "Dein Fortschritt bleibt beim Archivieren erhalten."}
+      </p>
     </details>
   );
 }

@@ -8,6 +8,7 @@ import { YearCard } from "@/components/year/year-card";
 import { periodCells, yearStats } from "@/lib/checkins/progress";
 import { getYearData } from "@/lib/checkins/queries";
 import { formatChf } from "@/lib/format";
+import { getLimitState } from "@/lib/resolutions/limits";
 import { getArchivedResolutions } from "@/lib/resolutions/queries";
 
 export const metadata: Metadata = {
@@ -33,15 +34,16 @@ export default function YearPage() {
 }
 
 async function Overview() {
-  const [{ today, resolutions, checkins, restarts }, archived] = await Promise.all([
+  const [{ today, resolutions, checkins, restarts }, archived, limit] = await Promise.all([
     getYearData(),
     getArchivedResolutions(),
+    getLimitState(),
   ]);
   if (resolutions.length === 0) {
     return (
       <>
         <EmptyState />
-        <ArchiveList resolutions={archived} />
+        <ArchiveList resolutions={archived} atLimit={limit.atLimit} />
       </>
     );
   }
@@ -73,7 +75,7 @@ async function Overview() {
           </li>
         ))}
       </ul>
-      <ArchiveList resolutions={archived} />
+      <ArchiveList resolutions={archived} atLimit={limit.atLimit} />
     </>
   );
 }
