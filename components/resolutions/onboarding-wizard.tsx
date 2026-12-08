@@ -12,6 +12,7 @@ import type { ResolutionTemplate } from "@/lib/resolutions/templates";
 import type { ResolutionDraft } from "@/lib/resolutions/types";
 import type { ResolutionFormState } from "@/lib/validation/resolution";
 
+import { PremiumNotice } from "./premium-notice";
 import { parseChfInput, ResolutionFields } from "./resolution-fields";
 import { TemplatePicker } from "./template-picker";
 
@@ -85,6 +86,9 @@ export function OnboardingWizard({
   }
 
   const headingClass = "animate-rise font-title text-5xl outline-none";
+
+  // The server refused a 4th active resolution (free plan).
+  if (state.status === "limit") return <PremiumNotice />;
   const progress = (
     <p className="label-caps text-amber-glow">Schritt {step} von 3</p>
   );
@@ -121,9 +125,15 @@ export function OnboardingWizard({
           <Link href="/heute" className={buttonVariants({ className: "animate-glow h-12 text-base font-semibold" })}>
             Los geht&apos;s – zu Heute
           </Link>
-          <Button type="button" variant="outline" className="h-12 text-base" onClick={onRestart}>
-            Noch einen Vorsatz
-          </Button>
+          {state.atLimit ? (
+            <p className="text-center text-sm text-muted-foreground">
+              Das war dein dritter Vorsatz – mehr gibt&apos;s bald mit Premium.
+            </p>
+          ) : (
+            <Button type="button" variant="outline" className="h-12 text-base" onClick={onRestart}>
+              Noch einen Vorsatz
+            </Button>
+          )}
         </div>
       </div>
     );

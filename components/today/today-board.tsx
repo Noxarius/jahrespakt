@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { TodayItem } from "@/lib/checkins/queries";
-import { daysLeftInPeriod } from "@/lib/periods";
-import { monthlySavingsAmount } from "@/lib/resolutions/savings";
+import { daysLeftInPeriod, YEAR_START } from "@/lib/periods";
+import { savingsPlan } from "@/lib/resolutions/savings";
 
 import { HabitCard } from "./habit-card";
 import { SavingsCard } from "./savings-card";
@@ -43,11 +43,23 @@ export function TodayBoard({
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const done = items.filter(({ resolution: r }) =>
-    r.kind === "savings"
-      ? (amounts[r.id] ?? 0) >= monthlySavingsAmount(Number(r.savings_target_chf ?? 0), remainingMonths)
-      : (counts[r.id] ?? 0) >= (r.target_per_period ?? 1),
-  ).length;
+  const inGoalYear = today >= YEAR_START;
+
+  // Savings count as done for this month when the month's plan is paid in
+  // (or the whole goal is reached).
+  const done = items.filter((item) => {
+    const r = item.resolution;
+    if (r.kind !== "savings") return (counts[r.id] ?? 0) >= (r.target_per_period ?? 1);
+    const thisMonth = amounts[r.id] ?? 0;
+    const plan = savingsPlan({
+      goal: Number(r.savings_target_chf ?? 0),
+      saved: item.savedTotal - item.amountChf + thisMonth,
+      thisMonth,
+      months: remainingMonths,
+      inGoalYear,
+    });
+    return plan.remaining <= 0 || (thisMonth > 0 && thisMonth >= plan.monthStep);
+  }).length;
 
   return (
     <>
@@ -60,8 +72,9 @@ export function TodayBoard({
               {item.resolution.kind === "savings" ? (
                 <SavingsCard
                   item={item}
-                  saved={amounts[id] ?? 0}
+                  thisMonth={amounts[id] ?? 0}
                   remainingMonths={remainingMonths}
+                  inGoalYear={inGoalYear}
                   onSaved={(amount) => setAmounts((a) => ({ ...a, [id]: amount }))}
                   onToast={showToast}
                 />

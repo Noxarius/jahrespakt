@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireUser } from "@/lib/auth";
+import { FREE_ACTIVE_LIMIT, getLimitState, isLimitError } from "@/lib/resolutions/limits";
 import { createClient } from "@/lib/supabase/server";
 import {
   readResolutionForm,
@@ -12,6 +13,11 @@ import {
   toRow,
   type ResolutionFormState,
 } from "@/lib/validation/resolution";
+
+const LIMIT_REACHED: ResolutionFormState = {
+  status: "limit",
+  message: "Mit Gratis kannst du bis zu 3 Vorsätze gleichzeitig verfolgen.",
+};
 
 const SAVE_FAILED: ResolutionFormState = {
   status: "error",
@@ -26,18 +32,27 @@ export async function createResolution(
   const parsed = readResolutionForm(formData);
   if (!parsed.success) return toFormError(parsed.error);
 
+  // Free limit, checked on the server (and again by a database trigger).
+  const limit = await getLimitState();
+  if (limit.atLimit) return LIMIT_REACHED;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("resolutions")
     .insert({ ...toRow(parsed.data), kind: parsed.data.kind, user_id: user.id });
 
+  if (isLimitError(error)) return LIMIT_REACHED;
   if (error) {
     console.error("create resolution failed", error.code, error.message);
     return SAVE_FAILED;
   }
 
   revalidatePath("/heute");
-  return { status: "success", message: parsed.data.title };
+  return {
+    status: "success",
+    message: parsed.data.title,
+    atLimit: !limit.premium && limit.active + 1 >= FREE_ACTIVE_LIMIT,
+  };
 }
 
 export async function updateResolution(
@@ -92,6 +107,8 @@ export async function restoreResolution(formData: FormData) {
   await requireUser();
   const id = resolutionIdSchema.safeParse(formData.get("id"));
   if (!id.success) return;
+  // Restoring makes it active again: same free limit as creating.
+  if ((await getLimitState()).atLimit) return;
 
   const supabase = await createClient();
   const { error } = await supabase
@@ -100,6 +117,7 @@ export async function restoreResolution(formData: FormData) {
     .eq("id", id.data)
     .eq("status", "archived");
 
+  if (isLimitError(error)) return;
   if (error) {
     console.error("restore resolution failed", error.code, error.message);
     throw new Error("Wiederherstellen fehlgeschlagen.");
