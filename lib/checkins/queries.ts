@@ -6,6 +6,9 @@ import { getActiveResolutions, getResolution } from "@/lib/resolutions/queries";
 import type { Resolution } from "@/lib/resolutions/types";
 import { createClient } from "@/lib/supabase/server";
 
+import { overallAltitude } from "./altitude";
+import { displayedAltitude } from "./peak";
+import { getPeakAltitude } from "./peak-sync";
 import type { CheckinRow } from "./progress";
 import { isPaused, previousPeriodStart, restartMarks, type RestartRow } from "./restarts";
 import { isRestPeriod, type RestRow } from "./rest";
@@ -102,13 +105,21 @@ export async function getTodayItems(): Promise<{ today: string; items: TodayItem
   return { today, items };
 }
 
-// Active resolutions with all their check-ins, for the year overview.
+// Active resolutions with all their check-ins and the shown altitude.
 export async function getYearData() {
   const resolutions = await getActiveResolutions();
   const today = todayZurich();
   const ids = resolutions.map((r) => r.id);
-  const [checkins, restarts, rest] = await Promise.all([loadCheckins(ids), loadRestarts(ids), getRestPeriods()]);
-  return { today, resolutions, checkins, restarts, rest };
+  const user = await requireUser();
+  const [checkins, restarts, rest, peak] = await Promise.all([
+    loadCheckins(ids),
+    loadRestarts(ids),
+    getRestPeriods(),
+    getPeakAltitude(user.id),
+  ]);
+  // The altitude shown to the user: never below their peak.
+  const altitude = displayedAltitude(overallAltitude(resolutions, checkins, today, restarts, rest), peak);
+  return { today, resolutions, checkins, restarts, rest, altitude };
 }
 
 // One resolution with all its check-ins, for the detail page.

@@ -1,4 +1,5 @@
 import { overallAltitude } from "@/lib/checkins/altitude";
+import { displayedAltitude } from "@/lib/checkins/peak";
 import type { CheckinRow } from "@/lib/checkins/progress";
 import { isRestPeriod, periodEnd, type RestRow } from "@/lib/checkins/rest";
 import type { RestartRow } from "@/lib/checkins/restarts";
@@ -17,6 +18,8 @@ export type StampFacts = {
   rest: RestRow[];
   hasLetter: boolean;
   journalCount: number;
+  // Highest altitude reached so far (profiles.peak_altitude).
+  peakAltitude: number;
 };
 
 export const JANUARY_WEEKS = ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25"];
@@ -82,9 +85,12 @@ export function earnedStampCodes(facts: StampFacts, today: string): string[] {
     codes.add("january");
   }
 
-  // Huts: the current expedition altitude of the active resolutions.
+  // Huts: the shown expedition altitude (never below the peak).
   const activeResolutions = facts.resolutions.filter((r) => r.status === "active");
-  const altitude = overallAltitude(activeResolutions, facts.checkins, today, facts.restarts, facts.rest);
+  const altitude = displayedAltitude(
+    overallAltitude(activeResolutions, facts.checkins, today, facts.restarts, facts.rest),
+    facts.peakAltitude,
+  );
   for (const hut of HUT_STAMPS) if (altitude >= hut.altitude) codes.add(hut.code);
 
   return [...codes];
