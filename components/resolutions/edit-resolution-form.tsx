@@ -21,6 +21,7 @@ function toDraft(resolution: Resolution): ResolutionDraft {
     target: resolution.target_per_period ?? 1,
     savingsTarget:
       resolution.savings_target_chf !== null ? String(Number(resolution.savings_target_chf)) : "",
+    why: resolution.why_text ?? "",
   };
 }
 

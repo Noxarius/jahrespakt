@@ -26,6 +26,7 @@ const EMPTY_DRAFT: ResolutionDraft = {
   cadence: "weekly",
   target: 3,
   savingsTarget: "",
+  why: "",
 };
 
 function draftFromTemplate(template: ResolutionTemplate): ResolutionDraft {
@@ -36,6 +37,7 @@ function draftFromTemplate(template: ResolutionTemplate): ResolutionDraft {
     cadence: template.cadence,
     target: template.kind === "habit" ? template.target : 1,
     savingsTarget: template.kind === "savings" ? String(template.target) : "",
+    why: "",
   };
 }
 

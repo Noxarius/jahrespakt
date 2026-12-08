@@ -6,8 +6,8 @@ import { resolutionIdSchema } from "@/lib/validation/resolution";
 
 import type { Resolution } from "./types";
 
-const COLUMNS =
-  "id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status";
+export const RESOLUTION_COLUMNS =
+  "id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status, why_text";
 
 // All reads go through RLS: users only ever get their own rows.
 export async function getActiveResolutions(): Promise<Resolution[]> {
@@ -15,7 +15,7 @@ export async function getActiveResolutions(): Promise<Resolution[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("resolutions")
-    .select(COLUMNS)
+    .select(RESOLUTION_COLUMNS)
     .eq("status", "active")
     .order("created_at", { ascending: true });
 
@@ -29,7 +29,7 @@ export async function getResolution(id: string): Promise<Resolution | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("resolutions")
-    .select(COLUMNS)
+    .select(RESOLUTION_COLUMNS)
     .eq("id", id)
     .maybeSingle();
 
@@ -42,7 +42,7 @@ export async function getArchivedResolutions(): Promise<Resolution[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("resolutions")
-    .select(COLUMNS)
+    .select(RESOLUTION_COLUMNS)
     .eq("status", "archived")
     .order("created_at", { ascending: true });
 

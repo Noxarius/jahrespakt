@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { Minus, Plus, Signpost, Sprout } from "lucide-react";
 
 import { restartResolution } from "@/app/(app)/actions/restarts";
+import { WhyQuote } from "@/components/resolutions/why-quote";
 import { Button } from "@/components/ui/button";
 import { MAX_TARGET, type Cadence } from "@/lib/resolutions/types";
 
@@ -17,11 +18,13 @@ export function RestartPrompt({
   title,
   cadence,
   target,
+  why,
   onRestarted,
   onError,
 }: {
   resolutionId: string;
   title: string;
+  why: string | null;
   cadence: Cadence;
   target: number;
   onRestarted: (target: number) => void;
@@ -49,6 +52,7 @@ export function RestartPrompt({
           <Signpost className="mt-0.5 size-4 shrink-0 text-pine" aria-hidden />
           {weekly ? "Letzte Woche" : "Letzter Monat"} lief&apos;s nicht? Kein Problem – starte neu.
         </p>
+        {why && <WhyQuote why={why} />}
         <Button
           type="button"
           variant="outline"
@@ -75,6 +79,7 @@ export function RestartPrompt({
           Dein Fortschritt bleibt erhalten. Willst du das Ziel anpassen?
         </p>
       </div>
+      {why && <WhyQuote why={why} />}
       <div className="flex items-center gap-3" role="group" aria-label={`Ziel ${unit}`}>
         <button
           type="button"

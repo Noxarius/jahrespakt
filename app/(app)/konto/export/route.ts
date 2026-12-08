@@ -16,7 +16,7 @@ export async function GET() {
       .maybeSingle(),
     supabase
       .from("resolutions")
-      .select("id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status, created_at")
+      .select("id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status, why_text, created_at")
       .order("created_at"),
     supabase
       .from("checkins")

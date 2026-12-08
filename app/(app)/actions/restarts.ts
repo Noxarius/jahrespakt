@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { isPaused, previousPeriodStart, restartMarks, type RestartRow } from "@/lib/checkins/restarts";
 import { periodStart, todayZurich } from "@/lib/periods";
+import { RESOLUTION_COLUMNS } from "@/lib/resolutions/queries";
 import { MAX_TARGET, type Resolution } from "@/lib/resolutions/types";
 import { createClient } from "@/lib/supabase/server";
 import { restartSchema, type RestartResult } from "@/lib/validation/checkin";
@@ -19,7 +20,7 @@ export async function restartResolution(resolutionId: string, target: number): P
   const supabase = await createClient();
   const { data: resolution } = await supabase
     .from("resolutions")
-    .select("id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status")
+    .select(RESOLUTION_COLUMNS)
     .eq("id", parsed.data.resolutionId)
     .eq("status", "active")
     .maybeSingle<Resolution>();
