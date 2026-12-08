@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { CardSkeleton } from "@/components/app/card-skeleton";
+import { LetterCard } from "@/components/letters/letter-card";
 import { EmptyState } from "@/components/resolutions/empty-state";
 import { ExpeditionCard } from "@/components/route/expedition-card";
 import { ArchiveList } from "@/components/year/archive-list";
@@ -10,6 +11,7 @@ import { overallAltitude } from "@/lib/checkins/altitude";
 import { periodCells, yearStats } from "@/lib/checkins/progress";
 import { getYearData } from "@/lib/checkins/queries";
 import { formatChf } from "@/lib/format";
+import { getLetter } from "@/lib/letters/queries";
 import { YEAR_START } from "@/lib/periods";
 import { getLimitState } from "@/lib/resolutions/limits";
 import { getArchivedResolutions } from "@/lib/resolutions/queries";
@@ -37,10 +39,11 @@ export default function YearPage() {
 }
 
 async function Overview() {
-  const [{ today, resolutions, checkins, restarts }, archived, limit] = await Promise.all([
+  const [{ today, resolutions, checkins, restarts }, archived, limit, letter] = await Promise.all([
     getYearData(),
     getArchivedResolutions(),
     getLimitState(),
+    getLetter(),
   ]);
   if (resolutions.length === 0) {
     return (
@@ -82,6 +85,7 @@ async function Overview() {
           </li>
         ))}
       </ul>
+      <LetterCard letter={letter} />
       <ArchiveList resolutions={archived} atLimit={limit.atLimit} />
     </>
   );

@@ -1,4 +1,4 @@
--- RLS isolation check (Phase 2a, extended in 2c, 3a and 3b). Run in the Supabase SQL Editor.
+-- RLS isolation check (Phase 2a, extended in 2c, 3a, 3b and 4). Run in the Supabase SQL Editor.
 -- Creates two temporary test users, writes data as user A and checks that
 -- user B and anonymous visitors cannot read or change it.
 -- Everything runs in one transaction and is rolled back: nothing is kept.
@@ -67,6 +67,26 @@ begin
     if sqlerrm <> 'free_limit_reached' then raise; end if;
   end;
 
+  -- Letter (Phase 4): A writes it once after the first resolution, then it is sealed.
+  insert into public.letters (body) values ('Liebes Dezember-Ich');
+  select count(*) into n from public.letters where user_id = user_a and unlock_at = date '2027-12-31';
+  if n <> 1 then raise exception 'RLS FAIL: letter by A was not stored with unlock date'; end if;
+  begin
+    update public.letters set body = 'changed' where user_id = user_a;
+    raise exception 'RLS FAIL: user A could change the sealed letter';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.letters (body) values ('Zweiter Brief');
+    raise exception 'RLS FAIL: user A could write a second letter';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.letters (body, unlock_at) values ('Früher öffnen', date '2027-01-01');
+    raise exception 'RLS FAIL: user A could choose the unlock date';
+  exception when insufficient_privilege then null;
+  end;
+
   -- A must not be able to grant themselves premium.
   begin
     update public.profiles set is_premium = true where id = user_a;
@@ -87,6 +107,21 @@ begin
   if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s checkins', n; end if;
   select count(*) into n from public.restarts;
   if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s restarts', n; end if;
+  select count(*) into n from public.letters;
+  if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s letters', n; end if;
+
+  -- B has no resolution yet: no letter before the first pact (Phase 4).
+  begin
+    insert into public.letters (body) values ('Zu früh');
+    raise exception 'RLS FAIL: user B wrote a letter without a resolution';
+  exception when insufficient_privilege then null;
+  end;
+  -- Nobody can delete a letter directly (only the account cascade can).
+  begin
+    delete from public.letters;
+    raise exception 'RLS FAIL: user B could delete letters';
+  exception when insufficient_privilege then null;
+  end;
 
   update public.resolutions set title = 'hacked' where id = res_a;
   get diagnostics n = row_count;
@@ -130,6 +165,11 @@ begin
   begin
     select count(*) into n from public.resolutions;
     raise exception 'RLS FAIL: anon can read resolutions';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    select count(*) into n from public.letters;
+    raise exception 'RLS FAIL: anon can read letters';
   exception when insufficient_privilege then null;
   end;
 
