@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MountainSnow, Plus, Sun, type LucideIcon } from "lucide-react";
+import { BookMarked, MountainSnow, Plus, Sun, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ type NavItem = { href: string; label: string; icon: LucideIcon };
 const LINKS: NavItem[] = [
   { href: "/heute", label: "Heute", icon: Sun },
   { href: "/2027", label: "2027", icon: MountainSnow },
+  { href: "/tourenbuch", label: "Tourenbuch", icon: BookMarked },
 ];
 
 const NEW: NavItem = { href: "/mein-2027", label: "Neu", icon: Plus };
@@ -91,6 +92,7 @@ export function BottomNavLinks({ pathname }: { pathname: string | null }) {
         {item(LINKS[0])}
         {item(NEW, true)}
         {item(LINKS[1])}
+        {item(LINKS[2])}
       </div>
     </nav>
   );
