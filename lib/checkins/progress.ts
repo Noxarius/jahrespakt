@@ -2,6 +2,7 @@ import { periodStart, periodStartsBetween, YEAR_END, YEAR_START } from "@/lib/pe
 import type { Resolution } from "@/lib/resolutions/types";
 
 import { restartMarks, sinceLastRestart, targetFor, type RestartRow } from "./restarts";
+import { isRestPeriod, mergeRest, type RestRow } from "./rest";
 
 export type CheckinRow = {
   resolution_id: string;
@@ -30,11 +31,13 @@ export type YearStats = HabitYearStats | SavingsYearStats;
 // Habit: periods reached / periods so far. The running period only counts
 // once it is reached, so a half-finished week never looks like a miss.
 // Each period is judged by the goal that applied at the time (restarts).
+// Rest periods that were not reached anyway are left out entirely.
 export function habitYearStats(
   resolution: Resolution,
   checkins: CheckinRow[],
   today: string,
   restarts: RestartRow[] = [],
+  rest: RestRow[] = [],
 ): HabitYearStats {
   if (today < resolution.start_date) {
     return { kind: "habit", notStarted: true, done: 0, counted: 0, sinceRestart: null };
@@ -48,6 +51,7 @@ export function habitYearStats(
   );
   const lastDay = today < YEAR_END ? today : YEAR_END;
   const current = periodStart(today, resolution.cadence);
+  const restRanges = mergeRest(rest);
 
   let done = 0;
   let counted = 0;
@@ -55,6 +59,7 @@ export function habitYearStats(
   for (const p of periodStartsBetween(resolution.start_date, lastDay, resolution.cadence)) {
     const reached = (counts.get(p) ?? 0) >= targetFor(resolution, marks, p);
     if (p === current && !reached) continue;
+    if (!reached && isRestPeriod(p, resolution.cadence, restRanges)) continue;
     counted += 1;
     if (reached) done += 1;
     if (reached && restartedFrom && p >= restartedFrom) sinceRestart += 1;
@@ -75,10 +80,11 @@ export function yearStats(
   checkins: CheckinRow[],
   today: string,
   restarts: RestartRow[] = [],
+  rest: RestRow[] = [],
 ): YearStats {
   return resolution.kind === "savings"
     ? savingsYearStats(resolution, checkins)
-    : habitYearStats(resolution, checkins, today, restarts);
+    : habitYearStats(resolution, checkins, today, restarts, rest);
 }
 
 // Encouraging one-liners. Never frames a missed period as failure.
@@ -97,18 +103,20 @@ export function encouragement(stats: YearStats, cadence: Resolution["cadence"]) 
   return `Jede neue ${unit} ist ein frischer Start.`;
 }
 
-export type PeriodState = "reached" | "open" | "pause" | "current" | "future" | "inactive";
+export type PeriodState = "reached" | "open" | "pause" | "rest" | "current" | "future" | "inactive";
 
 export type PeriodCell = { start: string; state: PeriodState; count: number; restart: boolean };
 
-// One cell per period of 2027 for the star map. "open" = past and not
-// reached (neutral, never a failure); "pause" = missed before a restart;
-// "inactive" = before the start. `restart` marks the period of a restart.
+// One cell per period of 2027 for the elevation profile. "open" = past and
+// not reached (neutral, never a failure); "pause" = missed before a restart;
+// "rest" = completely in rest days (also planned ones); "inactive" = before
+// the start. `restart` marks the period of a restart.
 export function periodCells(
   resolution: Resolution,
   checkins: CheckinRow[],
   today: string,
   restarts: RestartRow[] = [],
+  rest: RestRow[] = [],
 ): PeriodCell[] {
   const marks = restartMarks(resolution, restarts);
   const counts = new Map(
@@ -116,11 +124,13 @@ export function periodCells(
   );
   const current = periodStart(today, resolution.cadence);
   const first = periodStart(resolution.start_date, resolution.cadence);
+  const restRanges = mergeRest(rest);
   return periodStartsBetween(YEAR_START, YEAR_END, resolution.cadence).map((start) => {
     const count = counts.get(start) ?? 0;
     let state: PeriodState;
     if (count >= targetFor(resolution, marks, start)) state = "reached";
     else if (start < first) state = "inactive";
+    else if (isRestPeriod(start, resolution.cadence, restRanges)) state = "rest";
     else if (start === current) state = "current";
     else if (start > current) state = "future";
     else if (marks.some((m) => m.start > start)) state = "pause";

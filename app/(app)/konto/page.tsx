@@ -6,7 +6,10 @@ import { signOut } from "@/app/(app)/actions/auth";
 import { DeleteAccountForm } from "@/components/account/delete-account-form";
 import { CardSkeleton } from "@/components/app/card-skeleton";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { RestPanel } from "@/components/rest/rest-panel";
 import { requireUser } from "@/lib/auth";
+import { getRestPeriods } from "@/lib/checkins/queries";
+import { todayZurich } from "@/lib/periods";
 
 export const metadata: Metadata = {
   title: "Konto – Jahrespakt",
@@ -28,6 +31,7 @@ export default function AccountPage() {
 
 async function Account() {
   const user = await requireUser();
+  const restPeriods = await getRestPeriods();
   return (
     <>
       <div className="panel flex flex-col gap-3 rounded-3xl p-5">
@@ -41,10 +45,12 @@ async function Account() {
         </form>
       </div>
 
+      <RestPanel periods={restPeriods} today={todayZurich()} />
+
       <div className="panel flex flex-col gap-3 rounded-3xl p-5">
         <h2 className="font-title text-2xl">Meine Daten exportieren</h2>
         <p className="text-sm text-muted-foreground">
-          Alles, was wir über dich speichern – Profil, Vorsätze, Check-ins, Neustarts und dein Brief – als JSON-Datei.
+          Alles, was wir über dich speichern – Profil, Vorsätze, Check-ins, Neustarts, Rasttage und dein Brief – als JSON-Datei.
         </p>
         {/* A plain link: the route handler answers with a file download. */}
         <a

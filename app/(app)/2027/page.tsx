@@ -28,7 +28,7 @@ export default function YearPage() {
         <h1 className="animate-rise font-title text-5xl">Dein 2027</h1>
         <p className="text-muted-foreground">
           Jede geschaffte Etappe bringt dich höher – bis auf 2&apos;027 m. Verpasste ziehen nichts ab, vor einem
-          Neustart werden sie zur Pause.
+          Neustart werden sie zur Pause, Rasttage zählen gar nicht.
         </p>
       </div>
       <Suspense fallback={<CardSkeleton />}>
@@ -39,7 +39,7 @@ export default function YearPage() {
 }
 
 async function Overview() {
-  const [{ today, resolutions, checkins, restarts }, archived, limit, letter] = await Promise.all([
+  const [{ today, resolutions, checkins, restarts, rest }, archived, limit, letter] = await Promise.all([
     getYearData(),
     getArchivedResolutions(),
     getLimitState(),
@@ -54,14 +54,14 @@ async function Overview() {
     );
   }
 
-  const stats = resolutions.map((r) => yearStats(r, checkins, today, restarts));
+  const stats = resolutions.map((r) => yearStats(r, checkins, today, restarts, rest));
   const stages = stats.reduce((n, s) => n + (s.kind === "habit" ? s.done : 0), 0);
   const saved = stats.reduce((n, s) => n + (s.kind === "savings" ? s.saved : 0), 0);
 
   return (
     <>
       <ExpeditionCard
-        altitude={overallAltitude(resolutions, checkins, today, restarts)}
+        altitude={overallAltitude(resolutions, checkins, today, restarts, rest)}
         beforeStart={today < YEAR_START}
       />
       <div className="panel grid grid-cols-2 divide-x divide-ink/10 rounded-3xl py-4 text-center">
@@ -80,7 +80,7 @@ async function Overview() {
             <YearCard
               resolution={resolution}
               stats={stats[i]}
-              cells={resolution.kind === "habit" ? periodCells(resolution, checkins, today, restarts) : undefined}
+              cells={resolution.kind === "habit" ? periodCells(resolution, checkins, today, restarts, rest) : undefined}
             />
           </li>
         ))}
