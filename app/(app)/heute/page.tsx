@@ -7,10 +7,12 @@ import { CardSkeleton } from "@/components/app/card-skeleton";
 import { EmptyState } from "@/components/resolutions/empty-state";
 import { ExpeditionCard } from "@/components/route/expedition-card";
 import { TodayBoard } from "@/components/today/today-board";
+import { MountainWeather } from "@/components/today/mountain-weather";
 import { TodayHeader } from "@/components/today/today-header";
 import { buttonVariants } from "@/components/ui/button";
 import { overallAltitude } from "@/lib/checkins/altitude";
 import { getTodayItems, getYearData } from "@/lib/checkins/queries";
+import { mountainWeather } from "@/lib/checkins/weather";
 import { YEAR_START, zurichHour } from "@/lib/periods";
 import { remainingMonths2027 } from "@/lib/resolutions/savings";
 
@@ -50,6 +52,9 @@ async function Today() {
   return (
     <>
       {header}
+      <MountainWeather
+        weather={mountainWeather({ today, rest: year.rest, anyPaused: items.some((i) => i.paused) })}
+      />
       <ExpeditionCard
         altitude={overallAltitude(year.resolutions, year.checkins, today, year.restarts, year.rest)}
         beforeStart={today < YEAR_START}
