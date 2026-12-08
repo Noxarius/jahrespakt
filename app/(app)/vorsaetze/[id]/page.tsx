@@ -9,6 +9,7 @@ import { HabitHistory } from "@/components/history/habit-history";
 import { SavingsHistory } from "@/components/history/savings-history";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
 import { PlanLine } from "@/components/resolutions/plan-line";
+import { ShareToggle } from "@/components/resolutions/share-toggle";
 import { WhyQuote } from "@/components/resolutions/why-quote";
 import { RestPanel } from "@/components/rest/rest-panel";
 import { JournalList } from "@/components/journal/journal-list";
@@ -87,6 +88,8 @@ async function ResolutionDetail({ params }: { params: Promise<{ id: string }> })
           Bearbeiten
         </Link>
       </header>
+
+      <ShareToggle resolutionId={resolution.id} shared={resolution.is_shared} />
 
       {resolution.kind === "habit" ? (
         <>

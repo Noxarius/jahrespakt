@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { INVITE_COOKIE, inviteTokenFrom } from "@/lib/ropes/invite-cookie";
 import { createClient } from "@/lib/supabase/server";
 import { callbackSchema } from "@/lib/validation/auth";
 
@@ -21,6 +22,13 @@ export async function GET(request: NextRequest) {
         : await supabase.auth.exchangeCodeForSession(parsed.data.code);
 
     if (!error) {
+      // Signed in from an invite link: back to the invite.
+      const invite = inviteTokenFrom(request.cookies.get(INVITE_COOKIE)?.value);
+      if (invite) {
+        const response = redirectTo(request, `/seilschaft/beitreten/${invite}`);
+        response.cookies.delete(INVITE_COOKIE);
+        return response;
+      }
       return redirectTo(request, await startPath(supabase));
     }
     console.error("auth callback failed", error.code, error.message);
