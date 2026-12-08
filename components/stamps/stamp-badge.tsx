@@ -45,25 +45,25 @@ function HutArt({ altitude, dash, earned }: { altitude: number; dash?: string; e
   const summit = altitude >= SUMMIT_M;
   // The hut sits higher on the little mountain the higher it is.
   const share = altitude / SUMMIT_M;
-  const hutY = 70 - share * 34;
-  const hutX = 34 + share * 14;
+  const hutY = 60 - share * 28;
+  const hutX = 36 + share * 12;
   return (
     <g>
       <circle cx="50" cy="50" r="44" fill={earned ? "currentColor" : "none"} fillOpacity="0.07" stroke="currentColor" strokeWidth="3" strokeDasharray={dash} />
       <circle cx="50" cy="50" r="37" fill="none" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.6" strokeDasharray={dash} />
-      <path d="M20 72 L50 28 L80 72 Z" fill="currentColor" fillOpacity={earned ? 0.22 : 0.08} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M43 38 L50 28 L57 38 L53 36 L50 40 L47 36 Z" fill="currentColor" fillOpacity={earned ? 0.9 : 0.3} />
+      <path d="M24 64 L50 26 L76 64 Z" fill="currentColor" fillOpacity={earned ? 0.22 : 0.08} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M44 34.7 L50 26 L56 34.7 L53 33 L50 37 L47 33 Z" fill="currentColor" fillOpacity={earned ? 0.9 : 0.3} />
       {summit ? (
         <g stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-          <path d="M50 28 V12 M44 17 H56" />
+          <path d="M50 26 V12 M45 16.5 H55" />
         </g>
       ) : (
         <g transform={`translate(${hutX} ${hutY})`}>
-          <path d="M-7 0 L0 -7 L7 0 V7 H-7 Z" fill="currentColor" />
-          <rect x="-2" y="2" width="4" height="5" fill="#f6f3ec" />
+          <path d="M-6 0 L0 -6 L6 0 V6 H-6 Z" fill="currentColor" />
+          <rect x="-1.7" y="2" width="3.4" height="4" fill="#f6f3ec" />
         </g>
       )}
-      <text x="50" y="86" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="currentColor" fontFamily="var(--font-label), ui-monospace, monospace">
+      <text x="50" y="79" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor" fontFamily="var(--font-label), ui-monospace, monospace">
         {formatMeters(altitude)}
       </text>
     </g>
