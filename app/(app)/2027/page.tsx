@@ -4,6 +4,7 @@ import { BookMarked, ChevronRight } from "lucide-react";
 import { Suspense } from "react";
 
 import { CardSkeleton } from "@/components/app/card-skeleton";
+import { TotalAltitude } from "@/components/marketing/total-altitude";
 import { LetterCard } from "@/components/letters/letter-card";
 import { ShareSummitCard } from "@/components/stamps/share-summit-card";
 import { EmptyState } from "@/components/resolutions/empty-state";
@@ -99,6 +100,9 @@ async function Overview() {
         <ChevronRight className="size-5 text-ink/70" aria-hidden />
       </Link>
       <ShareSummitCard />
+      <Suspense fallback={null}>
+        <TotalAltitude className="panel rounded-3xl p-4" />
+      </Suspense>
       <LetterCard letter={letter} />
       <ArchiveList resolutions={archived} atLimit={limit.atLimit} />
     </>

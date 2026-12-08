@@ -1,4 +1,4 @@
--- RLS isolation check (Phase 2a, extended in 2c, 3a, 3b, 4, 5, 6a and 6b). Run in the Supabase SQL Editor.
+-- RLS isolation check (Phase 2a, extended in 2c, 3a, 3b, 4, 5, 6a, 6b and 6c). Run in the Supabase SQL Editor.
 -- Creates two temporary test users, writes data as user A and checks that
 -- user B and anonymous visitors cannot read or change it.
 -- Everything runs in one transaction and is rolled back: nothing is kept.
@@ -495,6 +495,9 @@ begin
     raise exception 'RLS FAIL: anon can read ropes';
   exception when insufficient_privilege then null;
   end;
+  -- Gemeinsame Höhenmeter (6c): the sum is public, nothing else.
+  select public.total_altitude() into n;
+  if n is null then raise exception 'RLS FAIL: anon cannot read the total altitude'; end if;
   begin
     select count(*) into n from public.rope_overview(rope_a);
     raise exception 'RLS FAIL: anon can call rope_overview';
