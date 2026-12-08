@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { CardSkeleton } from "@/components/app/card-skeleton";
 import { LetterCard } from "@/components/letters/letter-card";
+import { ShareSummitCard } from "@/components/stamps/share-summit-card";
 import { EmptyState } from "@/components/resolutions/empty-state";
 import { ExpeditionCard } from "@/components/route/expedition-card";
 import { ArchiveList } from "@/components/year/archive-list";
@@ -98,6 +99,7 @@ async function Overview() {
         </span>
         <ChevronRight className="size-5 text-ink/70" aria-hidden />
       </Link>
+      <ShareSummitCard />
       <LetterCard letter={letter} />
       <ArchiveList resolutions={archived} atLimit={limit.atLimit} />
     </>
