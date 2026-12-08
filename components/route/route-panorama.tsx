@@ -10,15 +10,27 @@ const CONTOURS = [500, 1000, 1500];
 const HUTS = HUT_STAMPS.filter((h) => h.altitude < SUMMIT_M);
 const MONO = "var(--font-label), ui-monospace, monospace";
 
+// Other members of a rope on the same mountain (shared panorama).
+export type Climber = { id: string; name: string; altitude: number };
+
 // Expedition 2027: a mountain with a switchback trail. The trail is drawn
 // in red up to your altitude, "Du" marks where you stand, monthly huts line
 // the way and the flag waits at 2'027 m. Decorative SVG; the numbers are
 // given as text next to it.
-export function RoutePanorama({ altitude, className }: { altitude: number; className?: string }) {
+export function RoutePanorama({
+  altitude,
+  climbers = [],
+  className,
+}: {
+  altitude: number;
+  climbers?: Climber[];
+  className?: string;
+}) {
   const share = Math.min(1, altitude / SUMMIT_M);
   const here = pointAt(share);
   const labelLeft = here.x > 200;
-  const label = altitude >= SUMMIT_M ? "Gipfel!" : altitude === 0 ? "Du" : `Du · ${formatMeters(altitude)}`;
+  const label =
+    climbers.length > 0 ? "Du" : altitude >= SUMMIT_M ? "Gipfel!" : altitude === 0 ? "Du" : `Du · ${formatMeters(altitude)}`;
   const labelW = label.length * 6.2 + 14;
 
   return (
@@ -105,6 +117,26 @@ export function RoutePanorama({ altitude, className }: { altitude: number; class
         BASISLAGER
       </text>
       )}
+
+      {/* Rope members: calm dots with their name, no numbers, no ranks */}
+      {climbers.map((c, i) => {
+        const p = pointAt(Math.min(1, c.altitude / SUMMIT_M));
+        const name = c.name.length > 12 ? `${c.name.slice(0, 11)}…` : c.name;
+        const w = name.length * 5.6 + 12;
+        const left = p.x <= 200;
+        const dy = 8 + (i % 2) * 12;
+        return (
+          <g key={c.id}>
+            <circle cx={p.x} cy={p.y} r="4.5" fill="#2f6b4f" stroke="#fff" strokeWidth="1.8" />
+            <g transform={`translate(${left ? p.x - w - 7 : p.x + 7} ${p.y + dy - 12})`}>
+              <rect width={w} height="14" rx="7" fill="#f6f3ec" stroke="#2f6b4f" strokeWidth="0.8" />
+              <text x={w / 2} y="10" textAnchor="middle" fontSize="8" fontFamily={MONO} fill="#1b2a33">
+                {name}
+              </text>
+            </g>
+          </g>
+        );
+      })}
 
       {/* You are here */}
       <g className="route-you">

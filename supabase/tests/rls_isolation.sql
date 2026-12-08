@@ -1,4 +1,4 @@
--- RLS isolation check (Phase 2a, extended in 2c, 3a, 3b, 4, 5 and 6a). Run in the Supabase SQL Editor.
+-- RLS isolation check (Phase 2a, extended in 2c, 3a, 3b, 4, 5, 6a and 6b). Run in the Supabase SQL Editor.
 -- Creates two temporary test users, writes data as user A and checks that
 -- user B and anonymous visitors cannot read or change it.
 -- Everything runs in one transaction and is rolled back: nothing is kept.
@@ -336,10 +336,47 @@ begin
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'RLS FAIL: member B dissolved the rope'; end if;
 
+  -- Zupf am Seil (Phase 6b): B nudges A – once a day, fixed sentences only.
+  insert into public.nudges (rope_id, to_user, message_code) values (rope_a, user_a, 'stark');
+  begin
+    insert into public.nudges (rope_id, to_user, message_code) values (rope_a, user_a, 'mit-dir');
+    raise exception 'RLS FAIL: B nudged A twice on one day';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.nudges (rope_id, to_user, message_code) values (rope_a, user_c, 'stark');
+    raise exception 'RLS FAIL: B nudged C, who is not in the rope';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.nudges (rope_id, from_user, to_user, message_code) values (rope_a, user_a, user_b, 'stark');
+    raise exception 'RLS FAIL: B sent a nudge in A''s name';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.nudges (rope_id, to_user, message_code) values (rope_a, user_a, 'freitext');
+    raise exception 'RLS FAIL: a free-text nudge was accepted';
+  exception when check_violation then null;
+  end;
+  select count(*) into n from public.nudges;
+  if n <> 1 then raise exception 'RLS FAIL: sender B sees % nudges, expected 1 (own)', n; end if;
+  update public.nudges set seen_at = now();
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'RLS FAIL: the sender marked a nudge as seen'; end if;
+  select count(*) into n from public.my_nudges();
+  if n <> 0 then raise exception 'RLS FAIL: B got A''s incoming nudges'; end if;
+
   -- The rope is full (2 without Premium): no new invite, no third member.
   reset role;
   perform set_config('request.jwt.claims', json_build_object('sub', user_a, 'role', 'authenticated')::text, true);
   set local role authenticated;
+  select count(*) into n from public.my_nudges() where from_name = 'Ben' and message_code = 'stark';
+  if n <> 1 then raise exception 'RLS FAIL: A did not receive B''s nudge'; end if;
+  update public.nudges set seen_at = now() where to_user = user_a;
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'RLS FAIL: the recipient could not mark the nudge as seen'; end if;
+  select count(*) into n from public.my_nudges();
+  if n <> 0 then raise exception 'RLS FAIL: a seen nudge is shown again'; end if;
   begin
     perform public.create_rope_invite(rope_a);
     raise exception 'RLS FAIL: invite created for a full rope';
@@ -351,6 +388,8 @@ begin
   values (rope_a, encode(sha256(convert_to('test-token-c', 'UTF8')), 'hex'), user_a);
   perform set_config('request.jwt.claims', json_build_object('sub', user_c, 'role', 'authenticated')::text, true);
   set local role authenticated;
+  select count(*) into n from public.nudges;
+  if n <> 0 then raise exception 'RLS FAIL: outsider C sees % nudges', n; end if;
   begin
     perform public.join_rope('test-token-c', 'Chris');
     raise exception 'RLS FAIL: a third member joined a free rope';
@@ -447,6 +486,11 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    select count(*) into n from public.nudges;
+    raise exception 'RLS FAIL: anon can read nudges';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     select count(*) into n from public.ropes;
     raise exception 'RLS FAIL: anon can read ropes';
   exception when insufficient_privilege then null;
@@ -488,6 +532,8 @@ begin
   if n <> 0 then raise exception 'RLS FAIL: memberships survived the account deletion'; end if;
   select count(*) into n from public.rope_invites where created_by = user_a;
   if n <> 0 then raise exception 'RLS FAIL: invites survived the account deletion'; end if;
+  select count(*) into n from public.nudges where user_a in (from_user, to_user);
+  if n <> 0 then raise exception 'RLS FAIL: nudges survived the account deletion'; end if;
 end;
 $$;
 

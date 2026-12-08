@@ -26,3 +26,9 @@ export const joinRopeSchema = z.object({
 });
 
 export type RopeFormState = { status: "idle" | "error"; message: string };
+
+export const nudgeSchema = z.object({
+  ropeId: ropeIdSchema,
+  toUser: z.uuid(),
+  code: z.enum(["mit-dir", "stark", "kleine-schritte", "neustart"]),
+});
