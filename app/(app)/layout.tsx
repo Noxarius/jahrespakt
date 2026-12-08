@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AppHeader } from "@/components/app/app-header";
 import { BottomNav, BottomNavLinks } from "@/components/app/app-nav";
 import { InstallHint } from "@/components/pwa/install-hint";
+import { StampCelebration } from "@/components/stamps/stamp-celebration";
 
 export const metadata: Metadata = {
   robots: { index: false },
@@ -21,6 +22,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
       </main>
+      <StampCelebration />
       <Suspense fallback={<BottomNavLinks pathname={null} />}>
         <BottomNav />
       </Suspense>

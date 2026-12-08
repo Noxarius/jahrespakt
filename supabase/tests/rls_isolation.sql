@@ -1,4 +1,4 @@
--- RLS isolation check (Phase 2a, extended in 2c, 3a, 3b and 4). Run in the Supabase SQL Editor.
+-- RLS isolation check (Phase 2a, extended in 2c, 3a, 3b, 4 and 5). Run in the Supabase SQL Editor.
 -- Creates two temporary test users, writes data as user A and checks that
 -- user B and anonymous visitors cannot read or change it.
 -- Everything runs in one transaction and is rolled back: nothing is kept.
@@ -102,6 +102,27 @@ begin
   exception when check_violation then null;
   end;
 
+  -- Stamps (Phase 5): once earned, never removed; only celebrated_at may change.
+  insert into public.stamps (code) values ('pact');
+  select count(*) into n from public.stamps where user_id = user_a and code = 'pact';
+  if n <> 1 then raise exception 'RLS FAIL: stamp for A was not stored'; end if;
+  insert into public.stamps (code) values ('pact') on conflict (user_id, code) do nothing;
+  select count(*) into n from public.stamps where user_id = user_a;
+  if n <> 1 then raise exception 'RLS FAIL: the same stamp was stored twice'; end if;
+  update public.stamps set celebrated_at = now() where code = 'pact';
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'RLS FAIL: A could not mark the stamp as celebrated'; end if;
+  begin
+    delete from public.stamps where user_id = user_a;
+    raise exception 'RLS FAIL: user A could delete a stamp';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.stamps set code = 'hut-2027' where user_id = user_a;
+    raise exception 'RLS FAIL: user A could change a stamp code';
+  exception when insufficient_privilege then null;
+  end;
+
   -- A must not be able to grant themselves premium.
   begin
     update public.profiles set is_premium = true where id = user_a;
@@ -133,6 +154,17 @@ begin
   begin
     insert into public.rest_periods (user_id, starts_on, ends_on) values (user_a, date '2027-08-01', date '2027-08-02');
     raise exception 'RLS FAIL: user B inserted a rest period as user A';
+  exception when insufficient_privilege then null;
+  end;
+
+  select count(*) into n from public.stamps;
+  if n <> 0 then raise exception 'RLS FAIL: user B sees % of A''s stamps', n; end if;
+  update public.stamps set celebrated_at = null;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'RLS FAIL: user B changed A''s stamps'; end if;
+  begin
+    insert into public.stamps (user_id, code) values (user_a, 'hut-169');
+    raise exception 'RLS FAIL: user B gave A a stamp';
   exception when insufficient_privilege then null;
   end;
 
@@ -203,6 +235,11 @@ begin
     raise exception 'RLS FAIL: anon can read rest periods';
   exception when insufficient_privilege then null;
   end;
+  begin
+    select count(*) into n from public.stamps;
+    raise exception 'RLS FAIL: anon can read stamps';
+  exception when insufficient_privilege then null;
+  end;
 
   reset role;
 
@@ -220,6 +257,8 @@ begin
   if n <> 0 then raise exception 'RLS FAIL: letter survived the account deletion'; end if;
   select count(*) into n from public.rest_periods where user_id = user_a;
   if n <> 0 then raise exception 'RLS FAIL: rest periods survived the account deletion'; end if;
+  select count(*) into n from public.stamps where user_id = user_a;
+  if n <> 0 then raise exception 'RLS FAIL: stamps survived the account deletion'; end if;
 end;
 $$;
 

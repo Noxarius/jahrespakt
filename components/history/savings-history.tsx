@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Pencil } from "lucide-react";
 
 import { saveDeposit } from "@/app/(app)/actions/checkins";
+import { announceStamps } from "@/lib/stamps/events";
 import { ProgressBar } from "@/components/today/progress-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,7 @@ function MonthRow({
   const inputId = `deposit-${row.start}`;
   const [state, formAction, pending] = useActionState(async (prev: DepositState, formData: FormData) => {
     const result = await saveDeposit(prev, formData);
+    if (result.status === "success") announceStamps();
     if (result.status === "success" && result.amount !== undefined) {
       onSaved(result.amount);
       setOpen(false);

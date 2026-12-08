@@ -12,6 +12,7 @@ import { planSuggestions } from "@/lib/plans/suggestions";
 import { describeStep } from "@/lib/resolutions/describe";
 import type { ResolutionTemplate } from "@/lib/resolutions/templates";
 import type { ResolutionDraft } from "@/lib/resolutions/types";
+import { announceStamps } from "@/lib/stamps/events";
 import type { ResolutionFormState } from "@/lib/validation/resolution";
 
 import { PremiumNotice } from "./premium-notice";
@@ -52,7 +53,11 @@ export function OnboardingWizard({
   onRestart: () => void;
   remainingMonths: number;
 }) {
-  const [state, formAction, pending] = useActionState(createResolution, initialState);
+  const [state, formAction, pending] = useActionState(async (prev: ResolutionFormState, formData: FormData) => {
+    const result = await createResolution(prev, formData);
+    if (result.status === "success") announceStamps();
+    return result;
+  }, initialState);
   const [chosenStep, setChosenStep] = useState<1 | 2>(1);
   const [template, setTemplate] = useState<ResolutionTemplate | null>(null);
   const [titleTouched, setTitleTouched] = useState(false);

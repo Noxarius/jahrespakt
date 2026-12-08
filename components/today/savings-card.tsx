@@ -13,6 +13,7 @@ import type { TodayItem } from "@/lib/checkins/queries";
 import { formatChf } from "@/lib/format";
 import { monthName } from "@/lib/periods";
 import { crossedMilestone, savingsPlan } from "@/lib/resolutions/savings";
+import { announceStamps } from "@/lib/stamps/events";
 import { cn } from "@/lib/utils";
 import type { DepositState } from "@/lib/validation/checkin";
 
@@ -83,6 +84,7 @@ export function SavingsCard({
   const [state, formAction, pending] = useActionState(
     async (prev: DepositState, formData: FormData) => {
       const result = await saveDeposit(prev, formData);
+      if (result.status === "success") announceStamps();
       if (result.status === "success" && result.amount !== undefined) {
         const milestone = crossedMilestone(plan.percent, planFor(result.amount).percent);
         onSaved(result.amount);

@@ -11,6 +11,7 @@ import { PlanLine } from "@/components/resolutions/plan-line";
 import { stageGain } from "@/lib/checkins/altitude";
 import type { TodayItem } from "@/lib/checkins/queries";
 import { periodLabel } from "@/lib/periods";
+import { announceStamps } from "@/lib/stamps/events";
 import { cn } from "@/lib/utils";
 
 import { DetailLink } from "./detail-link";
@@ -63,6 +64,7 @@ export function HabitCard({
     const task = async () => {
       const result = await adjustCheckin(resolution.id, periodStart, delta, true);
       if (result.status === "ok") {
+        announceStamps();
         if (refresh) router.refresh();
         return;
       }
@@ -122,6 +124,7 @@ export function HabitCard({
     setStamp(true);
     setTimeout(() => setStamp(false), 1600);
     navigator.vibrate?.([10, 40, 10]);
+    announceStamps();
     onToast({ message: `🌱 Neustart! Ab jetzt ${goal}× ${resolution.cadence === "weekly" ? "pro Woche" : "pro Monat"} – du schaffst das.` });
     router.refresh();
   }

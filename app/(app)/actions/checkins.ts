@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { firstEditablePeriod, isValidPeriodStart, periodStart, todayZurich } from "@/lib/periods";
 import type { Cadence } from "@/lib/resolutions/types";
+import { awardStamps } from "@/lib/stamps/award";
 import { createClient } from "@/lib/supabase/server";
 import {
   adjustSchema,
@@ -51,7 +52,7 @@ export async function adjustCheckin(
   delta: 1 | -1,
   expectCurrent = false,
 ): Promise<CheckinResult> {
-  await requireUser();
+  const user = await requireUser();
   const parsed = adjustSchema.safeParse({ resolutionId, periodStart: start, delta });
   if (!parsed.success) return { status: "error" };
 
@@ -68,6 +69,7 @@ export async function adjustCheckin(
     console.error("adjust checkin failed", error.code, error.message);
     return { status: "error" };
   }
+  await awardStamps(user.id);
   revalidatePath("/2027");
   return { status: "ok", count: Number(data) };
 }
@@ -77,7 +79,7 @@ export async function saveDeposit(
   _prevState: DepositState,
   formData: FormData,
 ): Promise<DepositState> {
-  await requireUser();
+  const user = await requireUser();
   const clear = formData.get("intent") === "clear";
   const parsed = depositSchema.safeParse({
     resolutionId: formData.get("resolutionId"),
@@ -111,6 +113,7 @@ export async function saveDeposit(
     return { status: "error", message: "Hoppla, das hat nicht geklappt. Versuch es bitte nochmals." };
   }
 
+  await awardStamps(user.id);
   revalidatePath("/2027");
   const amount = Number(data);
   return { status: "success", message: amount > 0 ? "Gespeichert!" : "Entfernt.", amount };

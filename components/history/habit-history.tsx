@@ -6,6 +6,7 @@ import { Minus, Plus } from "lucide-react";
 import { adjustCheckin } from "@/app/(app)/actions/checkins";
 import { Segments } from "@/components/today/progress-bar";
 import { periodTitle } from "@/lib/periods";
+import { announceStamps } from "@/lib/stamps/events";
 import type { Cadence } from "@/lib/resolutions/types";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +41,7 @@ export function HabitHistory({
     setCounts((c) => ({ ...c, [start]: Math.max(0, (c[start] ?? 0) + delta) }));
     const task = async () => {
       const result = await adjustCheckin(resolutionId, start, delta);
+      if (result.status === "ok") announceStamps();
       if (result.status !== "ok") {
         setCounts((c) => ({ ...c, [start]: Math.max(0, (c[start] ?? 0) - delta) }));
         setError("Das hat nicht geklappt. Versuch es bitte nochmals.");

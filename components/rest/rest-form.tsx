@@ -9,13 +9,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { REST_REASON_LABELS, REST_REASONS, type RestReason } from "@/lib/checkins/rest";
+import { announceStamps } from "@/lib/stamps/events";
 import type { RestFormState } from "@/lib/validation/rest";
 
 const initialState: RestFormState = { status: "idle", message: "" };
 const REASON_OPTIONS = REST_REASONS.map((value) => ({ value, label: REST_REASON_LABELS[value] }));
 
 export function RestForm({ today }: { today: string }) {
-  const [state, formAction, pending] = useActionState(addRestPeriod, initialState);
+  const [state, formAction, pending] = useActionState(async (prev: RestFormState, formData: FormData) => {
+    const result = await addRestPeriod(prev, formData);
+    if (result.status === "success") announceStamps();
+    return result;
+  }, initialState);
   const [reason, setReason] = useState<RestReason>("ferien");
   const [startsOn, setStartsOn] = useState(today);
 

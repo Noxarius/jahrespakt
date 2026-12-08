@@ -7,13 +7,18 @@ import { sealLetter } from "@/app/(app)/actions/letters";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { MAX_LETTER_LENGTH } from "@/lib/letters/constants";
+import { announceStamps } from "@/lib/stamps/events";
 import type { LetterState } from "@/lib/validation/letter";
 
 const initialState: LetterState = { status: "idle", message: "" };
 
 // Written once, then sealed until 31.12.2027.
 export function LetterForm() {
-  const [state, formAction, pending] = useActionState(sealLetter, initialState);
+  const [state, formAction, pending] = useActionState(async (prev: LetterState, formData: FormData) => {
+    const result = await sealLetter(prev, formData);
+    if (result.status === "idle") announceStamps();
+    return result;
+  }, initialState);
   const [body, setBody] = useState("");
   const left = MAX_LETTER_LENGTH - body.length;
 
