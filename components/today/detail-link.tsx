@@ -11,7 +11,7 @@ export function DetailLink({ id, title }: { id: string; title: string }) {
       aria-label={`Verlauf und Details zu «${title}»`}
       className={buttonVariants({
         variant: "ghost",
-        className: "absolute top-2 right-2 size-11 rounded-full text-cream/60 hover:text-amber-glow",
+        className: "absolute top-2 right-2 size-11 rounded-full text-ink/70 hover:text-summit",
       })}
     >
       <ChevronRight className="size-5" aria-hidden />

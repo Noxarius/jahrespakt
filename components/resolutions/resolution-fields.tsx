@@ -68,7 +68,7 @@ export function ResolutionFields({
           placeholder="z. B. Jeden Sonntag Wochenplan machen"
           aria-invalid={Boolean(fieldErrors.title) || undefined}
           onChange={(e) => onChange({ title: e.target.value })}
-          className="h-12 bg-night/60 px-4 text-base md:text-base"
+          className="h-12 bg-white px-4 text-base md:text-base"
         />
         {fieldErrors.title && <p className="text-sm text-destructive">{fieldErrors.title}</p>}
       </div>
@@ -132,7 +132,7 @@ export function ResolutionFields({
             aria-invalid={Boolean(fieldErrors.savings_target) || undefined}
             aria-describedby="resolution-savings-monthly"
             onChange={(e) => onChange({ savingsTarget: e.target.value })}
-            className="h-12 bg-night/60 px-4 text-base md:text-base"
+            className="h-12 bg-white px-4 text-base md:text-base"
           />
           {fieldErrors.savings_target && (
             <p className="text-sm text-destructive">{fieldErrors.savings_target}</p>
@@ -140,7 +140,7 @@ export function ResolutionFields({
           <p
             id="resolution-savings-monthly"
             aria-live="polite"
-            className="rounded-2xl border border-amber-glow/30 bg-amber-glow/10 p-3 text-sm text-cream"
+            className="rounded-2xl border border-summit/30 bg-summit/10 p-3 text-sm text-ink"
           >
             {savingsAmount
               ? `Dein Schritt: ${describeMonthlySavings(savingsAmount, remainingMonths)}`

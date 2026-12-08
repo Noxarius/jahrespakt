@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
 import { createResolution } from "@/app/(app)/actions/resolutions";
-import { WaxSeal } from "@/components/brand/wax-seal";
+import { SummitMark } from "@/components/brand/summit-mark";
+import { TrailSign } from "@/components/brand/trail-sign";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { describeStep } from "@/lib/resolutions/describe";
 import type { ResolutionTemplate } from "@/lib/resolutions/templates";
@@ -90,7 +91,7 @@ export function OnboardingWizard({
   // The server refused a 4th active resolution (free plan).
   if (state.status === "limit") return <PremiumNotice />;
   const progress = (
-    <p className="label-caps text-amber-glow">Schritt {step} von 3</p>
+    <p className="label-caps text-summit">Schritt {step} von 3</p>
   );
 
   if (step === 3) {
@@ -98,17 +99,18 @@ export function OnboardingWizard({
     return (
       <div className="flex flex-col gap-6">
         {progress}
-        <div className="glass relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl px-6 pt-8 pb-7 text-center">
+        <div className="panel relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl px-6 pt-8 pb-7 text-center">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 -top-20 h-56"
-            style={{ background: "radial-gradient(circle, rgb(255 181 71 / 22%), transparent 65%)" }}
+            style={{ background: "radial-gradient(circle, rgb(233 137 59 / 22%), transparent 65%)" }}
           />
-          <WaxSeal text="2027" className="animate-seal size-32" />
+          <SummitMark className="animate-rise size-24" />
+          <TrailSign title="Gipfel 2027" detail="Deine Route steht" className="animate-sign -mt-2 [animation-delay:400ms]" />
           <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
-            Besiegelt.
+            Abmarsch!
           </h1>
-          <p className="font-title text-2xl leading-snug text-cream">
+          <p className="font-title text-2xl leading-snug text-ink">
             «{state.message}»
           </p>
           <p className="text-muted-foreground">
@@ -191,8 +193,8 @@ export function OnboardingWizard({
           {state.message}
         </p>
       )}
-      <Button type="submit" disabled={pending} className="h-12 text-base font-semibold shadow-[0_0_24px_rgb(255_181_71/0.35)]">
-        {pending ? "Wird besiegelt …" : "Pakt besiegeln"}
+      <Button type="submit" disabled={pending} className="h-12 text-base font-semibold shadow-[0_8px_20px_-8px_rgb(185_58_30/0.6)]">
+        {pending ? "Route wird gespeichert …" : "Pakt schliessen"}
       </Button>
     </form>
   );

@@ -41,19 +41,19 @@ function MonthRow({
 
   if (!open) {
     return (
-      <li className="flex items-center gap-3 rounded-2xl border border-cream/10 bg-cream/[0.03] px-4 py-3">
+      <li className="flex items-center gap-3 rounded-2xl border border-ink/10 bg-ink/[0.03] px-4 py-3">
         <span className="flex-1 text-sm font-medium">
           {label}
-          {isCurrent && <span className="label-caps ml-2 text-amber-glow">jetzt</span>}
+          {isCurrent && <span className="label-caps ml-2 text-summit">jetzt</span>}
         </span>
-        <span className={row.amount > 0 ? "text-sm text-amber-glow" : "text-sm text-muted-foreground"}>
+        <span className={row.amount > 0 ? "text-sm text-summit" : "text-sm text-muted-foreground"}>
           {row.amount > 0 ? formatChf(row.amount) : "–"}
         </span>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`Einzahlung ${label} ${row.amount > 0 ? "ändern" : "eintragen"}`}
-          className="flex size-11 items-center justify-center rounded-full border border-cream/15 text-cream/80 outline-none hover:border-amber-glow/60 hover:text-amber-glow focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex size-11 items-center justify-center rounded-full border border-ink/15 text-ink/80 outline-none hover:border-summit/60 hover:text-summit focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Pencil className="size-4" aria-hidden />
         </button>
@@ -62,7 +62,7 @@ function MonthRow({
   }
 
   return (
-    <li className="rounded-2xl border border-amber-glow/40 bg-amber-glow/[0.07] px-4 py-3">
+    <li className="rounded-2xl border border-summit/40 bg-summit/[0.07] px-4 py-3">
       <form action={formAction} className="flex flex-col gap-2" noValidate>
         <input type="hidden" name="resolutionId" value={resolutionId} />
         <input type="hidden" name="periodStart" value={row.start} />
@@ -73,7 +73,7 @@ function MonthRow({
           inputMode="decimal"
           autoFocus
           defaultValue={row.amount > 0 ? String(row.amount) : ""}
-          className="h-12 bg-night/60 px-4 text-base md:text-base"
+          className="h-12 bg-white px-4 text-base md:text-base"
         />
         {state.status === "error" && <p className="text-sm text-destructive">{state.message}</p>}
         <div className="flex flex-wrap gap-2">
@@ -115,8 +115,8 @@ export function SavingsHistory({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="glass flex flex-col gap-3 rounded-3xl p-5" aria-live="polite">
-        <span className="label-caps text-amber-glow">Bisher gespart</span>
+      <div className="panel flex flex-col gap-3 rounded-3xl p-5" aria-live="polite">
+        <span className="label-caps text-summit">Bisher gespart</span>
         <span className="font-title text-4xl">{formatChf(saved)}</span>
         <ProgressBar value={saved} max={goal} label={`${percent} % des Sparziels`} />
         <span className="text-sm text-muted-foreground">

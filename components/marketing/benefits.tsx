@@ -27,7 +27,7 @@ export function Benefits() {
   return (
     <section aria-labelledby="benefits-title" className="px-5 pt-6 pb-20 sm:pb-28">
       <div className="mx-auto max-w-5xl">
-        <p className="label-caps text-center text-amber-glow">Dein Pakt in drei Versprechen</p>
+        <p className="label-caps text-center text-summit">Drei Wegweiser für dein Jahr</p>
         <h2
           id="benefits-title"
           className="mt-3 text-center font-title text-4xl text-balance sm:text-5xl"
@@ -38,19 +38,19 @@ export function Benefits() {
           {benefits.map(({ icon: Icon, numeral, title, text }) => (
             <li
               key={title}
-              className="glass group relative overflow-hidden rounded-3xl p-6 transition-transform duration-500 hover:-translate-y-1"
+              className="panel group relative overflow-hidden rounded-3xl p-6 transition-transform duration-500 hover:-translate-y-1"
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute -top-6 -right-2 font-title text-8xl text-amber-glow/10 transition-colors duration-500 group-hover:text-amber-glow/20"
+                className="pointer-events-none absolute -top-6 -right-2 font-title text-8xl text-summit/10 transition-colors duration-500 group-hover:text-summit/20"
               >
                 {numeral}
               </span>
-              <span className="inline-flex size-11 items-center justify-center rounded-full border border-amber-glow/40 text-amber-glow shadow-[0_0_20px_rgb(255_181_71/0.25)]">
+              <span className="inline-flex size-11 items-center justify-center rounded-full border border-summit/40 text-summit">
                 <Icon className="size-5" aria-hidden />
               </span>
               <h3 className="mt-5 font-title text-2xl">{title}</h3>
-              <p className="mt-2 text-cream/75">{text}</p>
+              <p className="mt-2 text-ink/75">{text}</p>
             </li>
           ))}
         </ul>

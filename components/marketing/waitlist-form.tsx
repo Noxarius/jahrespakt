@@ -18,9 +18,9 @@ export function WaitlistForm() {
     return (
       <p
         role="status"
-        className="flex items-start gap-3 rounded-2xl border border-amber-glow/40 bg-amber-glow/10 p-4 text-left text-base"
+        className="flex items-start gap-3 rounded-2xl border border-summit/40 bg-summit/10 p-4 text-left text-base"
       >
-        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-amber-glow" aria-hidden />
+        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-summit" aria-hidden />
         <span>{state.message}</span>
       </p>
     );
@@ -42,14 +42,14 @@ export function WaitlistForm() {
           required
           aria-invalid={hasError || undefined}
           aria-describedby="waitlist-message"
-          className="h-12 bg-night/60 px-4 text-base md:text-base"
+          className="h-12 bg-white px-4 text-base md:text-base"
         />
         {/* Honeypot against bots, hidden from people and screen readers */}
         <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <label htmlFor="waitlist-company">Firma</label>
           <input id="waitlist-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
         </div>
-        <Button type="submit" disabled={pending} className="h-12 px-6 text-base font-semibold shadow-[0_0_24px_rgb(255_181_71/0.35)]">
+        <Button type="submit" disabled={pending} className="h-12 px-6 text-base font-semibold shadow-[0_8px_20px_-8px_rgb(185_58_30/0.6)]">
           {pending ? "Wird eingetragen …" : "Auf die Warteliste"}
         </Button>
       </div>

@@ -16,7 +16,7 @@ export function PremiumNotice({ headingLevel = 1 }: { headingLevel?: 1 | 2 }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p className="label-caps text-amber-glow">Jahrespakt Premium</p>
+        <p className="label-caps text-summit">Jahrespakt Premium</p>
         <Heading className="animate-rise font-title text-4xl leading-tight sm:text-5xl">
           Du hast schon 3 aktive Vorsätze
         </Heading>
@@ -26,11 +26,11 @@ export function PremiumNotice({ headingLevel = 1 }: { headingLevel?: 1 | 2 }) {
         </p>
       </div>
 
-      <div className="glass flex flex-col gap-5 rounded-3xl p-5">
+      <div className="panel flex flex-col gap-5 rounded-3xl p-5">
         <ul className="flex flex-col gap-4">
           {BENEFITS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-amber-glow/40 text-amber-glow">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-summit/40 text-summit">
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="flex flex-col">
@@ -40,13 +40,13 @@ export function PremiumNotice({ headingLevel = 1 }: { headingLevel?: 1 | 2 }) {
             </li>
           ))}
         </ul>
-        <p className="text-sm text-cream/85">
-          <span className="font-semibold text-cream">CHF 3.90</span> pro Monat oder{" "}
-          <span className="font-semibold text-cream">Jahrespass CHF 24</span>
+        <p className="text-sm text-ink/85">
+          <span className="font-semibold text-ink">CHF 3.90</span> pro Monat oder{" "}
+          <span className="font-semibold text-ink">Jahrespass CHF 24</span>
         </p>
         <p
           role="status"
-          className="flex items-center gap-2 rounded-2xl border border-amber-glow/40 bg-amber-glow/10 px-4 py-3 text-sm font-medium text-amber-glow"
+          className="flex items-center gap-2 rounded-2xl border border-summit/40 bg-summit/10 px-4 py-3 text-sm font-medium text-summit"
         >
           <Sparkles className="size-4 shrink-0" aria-hidden />
           Premium kommt bald – wir sagen dir Bescheid.

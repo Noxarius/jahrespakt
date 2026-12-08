@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 type Row = { start: string; count: number };
 
 const stepButton =
-  "flex size-11 shrink-0 items-center justify-center rounded-full border border-cream/15 text-cream/80 transition-colors outline-none hover:border-amber-glow/60 hover:text-amber-glow focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-30 disabled:hover:border-cream/15 disabled:hover:text-cream/80";
+  "flex size-11 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink/80 transition-colors outline-none hover:border-summit/60 hover:text-summit focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-30 disabled:hover:border-ink/15 disabled:hover:text-ink/80";
 
 // Every period since the start, newest first. Each can be corrected with
 // −/+ at any time: forgotten check-ins are added, wrong ones removed.
@@ -65,16 +65,16 @@ export function HabitHistory({
               key={start}
               className={cn(
                 "flex items-center gap-3 rounded-2xl border px-4 py-3 transition-colors",
-                reached ? "border-amber-glow/40 bg-amber-glow/[0.07]" : "border-cream/10 bg-cream/[0.03]",
+                reached ? "border-summit/40 bg-summit/[0.07]" : "border-ink/10 bg-ink/[0.03]",
               )}
             >
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-medium">
                     {label}
-                    {start === current && <span className="label-caps ml-2 text-amber-glow">jetzt</span>}
+                    {start === current && <span className="label-caps ml-2 text-summit">jetzt</span>}
                   </span>
-                  <span aria-live="polite" className={cn("text-sm", reached ? "text-amber-glow" : "text-muted-foreground")}>
+                  <span aria-live="polite" className={cn("text-sm", reached ? "text-summit" : "text-muted-foreground")}>
                     {count}/{target}
                   </span>
                 </div>

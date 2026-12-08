@@ -25,7 +25,7 @@ export default function LoginPage() {
             gleich mit an.
           </p>
         </div>
-        <div className="glass rounded-3xl p-5 sm:p-6">
+        <div className="panel rounded-3xl p-5 sm:p-6">
           <Suspense fallback={<LoginForm params={null} />}>
             <LoginFormWithParams />
           </Suspense>
@@ -33,7 +33,7 @@ export default function LoginPage() {
         <ol className="flex flex-col gap-4" aria-label="So funktioniert der Login">
           {STEPS.map((step, i) => (
             <li key={step.title} className="flex gap-4">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-amber-glow/40 font-mono text-sm text-amber-glow">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-summit/40 font-mono text-sm text-summit">
                 {i + 1}
               </span>
               <span className="flex flex-col">

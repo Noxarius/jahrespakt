@@ -36,8 +36,8 @@ export function LoginForm({ params }: { params: URLSearchParams | null }) {
 
   if (state.status === "success" && state !== dismissed) {
     return (
-      <div role="status" className="glass flex items-start gap-3 rounded-2xl p-4 text-base">
-        <MailCheck className="mt-0.5 size-5 shrink-0 text-amber-glow" aria-hidden />
+      <div role="status" className="panel flex items-start gap-3 rounded-2xl p-4 text-base">
+        <MailCheck className="mt-0.5 size-5 shrink-0 text-summit" aria-hidden />
         <div className="flex flex-col gap-1">
           <p>{state.message}</p>
           <p className="text-sm text-muted-foreground">
@@ -46,7 +46,7 @@ export function LoginForm({ params }: { params: URLSearchParams | null }) {
           <button
             type="button"
             onClick={() => setDismissed(state)}
-            className="mt-1 self-start text-sm text-amber-glow underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            className="mt-1 self-start text-sm text-summit underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
           >
             Andere Adresse verwenden
           </button>
@@ -66,7 +66,7 @@ export function LoginForm({ params }: { params: URLSearchParams | null }) {
           className={
             notice.tone === "error"
               ? "rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-              : "rounded-xl border border-amber-glow/30 bg-amber-glow/10 p-3 text-sm"
+              : "rounded-xl border border-summit/30 bg-summit/10 p-3 text-sm"
           }
         >
           {notice.text}
@@ -83,9 +83,9 @@ export function LoginForm({ params }: { params: URLSearchParams | null }) {
         required
         aria-invalid={hasError || undefined}
         aria-describedby="login-message"
-        className="h-12 bg-night/60 px-4 text-base md:text-base"
+        className="h-12 bg-white px-4 text-base md:text-base"
       />
-      <Button type="submit" disabled={pending} className="h-12 px-6 text-base font-semibold shadow-[0_0_24px_rgb(255_181_71/0.35)]">
+      <Button type="submit" disabled={pending} className="h-12 px-6 text-base font-semibold shadow-[0_8px_20px_-8px_rgb(185_58_30/0.6)]">
         {pending ? "Link wird gesendet …" : "Login-Link senden"}
       </Button>
       <p

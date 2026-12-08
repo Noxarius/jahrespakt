@@ -29,13 +29,13 @@ export function DeleteAccountForm() {
 
   return (
     <form action={formAction} onSubmit={() => confirmed && clearLocalData()} className="flex flex-col gap-3" noValidate>
-      <p className="flex items-start gap-2 text-sm text-cream/85">
+      <p className="flex items-start gap-2 text-sm text-ink/85">
         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
         Dein Konto, alle Vorsätze, Check-ins und Neustarts werden endgültig gelöscht. Das lässt sich nicht
         rückgängig machen. Tipp: Exportiere vorher deine Daten.
       </p>
       <Label htmlFor="confirm-delete">
-        Tippe <span className="font-mono font-semibold text-cream">{WORD}</span> ein, um zu bestätigen
+        Tippe <span className="font-mono font-semibold text-ink">{WORD}</span> ein, um zu bestätigen
       </Label>
       <Input
         id="confirm-delete"
@@ -46,7 +46,7 @@ export function DeleteAccountForm() {
         autoCapitalize="characters"
         spellCheck={false}
         aria-describedby={state.status === "error" ? "delete-error" : undefined}
-        className="h-12 bg-night/60 px-4 font-mono text-base tracking-widest md:text-base"
+        className="h-12 bg-white px-4 font-mono text-base tracking-widest md:text-base"
       />
       {state.status === "error" && (
         <p id="delete-error" role="alert" className="text-sm text-destructive">
