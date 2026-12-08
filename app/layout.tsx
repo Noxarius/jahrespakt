@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Azeret_Mono, Brygada_1918, Schibsted_Grotesk } from "next/font/google";
 
 import { NightSky } from "@/components/brand/night-sky";
+import { ServiceWorker } from "@/components/pwa/service-worker";
 
 import "./globals.css";
 
@@ -30,6 +31,10 @@ export const metadata: Metadata = {
   title: "Jahrespakt – 2027 packen wir's an",
   description:
     "Die App, mit der du deine Vorsätze dieses Mal wirklich durchziehst.",
+  applicationName: "Jahrespakt",
+  // iOS home screen: icon, title and status bar of the installed app.
+  icons: { icon: { url: "/icon.svg", type: "image/svg+xml" }, apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Jahrespakt", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {
@@ -46,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="relative flex min-h-full flex-col">
         <NightSky />
+        <ServiceWorker />
         <div className="relative z-10 flex min-h-full flex-1 flex-col">{children}</div>
       </body>
     </html>

@@ -19,6 +19,9 @@ function noticeFromParams(params: URLSearchParams | null) {
       text: "Dieser Login-Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.",
     };
   }
+  if (params?.get("geloescht")) {
+    return { tone: "info" as const, text: "Dein Konto und alle deine Daten sind gelöscht. Mach's gut!" };
+  }
   if (params?.get("abgemeldet")) {
     return { tone: "info" as const, text: "Du bist abgemeldet. Bis bald!" };
   }

@@ -5,7 +5,15 @@ import { getSupabaseEnv } from "./env";
 
 // Public pages. Everything else (the app/(app) area) requires a session:
 // new routes are protected by default.
-const PUBLIC_PATHS = new Set(["/", "/datenschutz", "/impressum", "/login"]);
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/datenschutz",
+  "/impressum",
+  "/login",
+  // PWA: must load without a session (installed app, offline fallback).
+  "/sw.js",
+  "/offline.html",
+]);
 const PUBLIC_PREFIXES = ["/auth/"];
 
 const LOGIN_PATH = "/login";
