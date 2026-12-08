@@ -8,6 +8,7 @@ import { createResolution } from "@/app/(app)/actions/resolutions";
 import { SummitMark } from "@/components/brand/summit-mark";
 import { TrailSign } from "@/components/brand/trail-sign";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { planSuggestions } from "@/lib/plans/suggestions";
 import { describeStep } from "@/lib/resolutions/describe";
 import type { ResolutionTemplate } from "@/lib/resolutions/templates";
 import type { ResolutionDraft } from "@/lib/resolutions/types";
@@ -27,6 +28,7 @@ const EMPTY_DRAFT: ResolutionDraft = {
   target: 3,
   savingsTarget: "",
   why: "",
+  plan: "",
 };
 
 function draftFromTemplate(template: ResolutionTemplate): ResolutionDraft {
@@ -38,6 +40,7 @@ function draftFromTemplate(template: ResolutionTemplate): ResolutionDraft {
     target: template.kind === "habit" ? template.target : 1,
     savingsTarget: template.kind === "savings" ? String(template.target) : "",
     why: "",
+    plan: "",
   };
 }
 
@@ -189,6 +192,7 @@ export function OnboardingWizard({
         showCategory={!template && draft.kind === "habit"}
         canChangeKind={!template}
         remainingMonths={remainingMonths}
+        planSuggestions={planSuggestions(template?.id ?? null, draft.category)}
       />
       {state.status === "error" && (
         <p role="alert" className="text-sm text-destructive">

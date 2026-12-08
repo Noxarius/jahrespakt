@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { updateResolution } from "@/app/(app)/actions/resolutions";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { planSuggestions } from "@/lib/plans/suggestions";
 import type { Resolution, ResolutionDraft } from "@/lib/resolutions/types";
 import type { ResolutionFormState } from "@/lib/validation/resolution";
 
@@ -22,6 +23,7 @@ function toDraft(resolution: Resolution): ResolutionDraft {
     savingsTarget:
       resolution.savings_target_chf !== null ? String(Number(resolution.savings_target_chf)) : "",
     why: resolution.why_text ?? "",
+    plan: resolution.plan_text ?? "",
   };
 }
 
@@ -45,6 +47,7 @@ export function EditResolutionForm({
         showCategory={draft.kind === "habit"}
         canChangeKind={false}
         remainingMonths={remainingMonths}
+        planSuggestions={planSuggestions(null, draft.category)}
       />
       {state.status === "error" && (
         <p role="alert" className="text-sm text-destructive">

@@ -7,7 +7,7 @@ import { resolutionIdSchema } from "@/lib/validation/resolution";
 import type { Resolution } from "./types";
 
 export const RESOLUTION_COLUMNS =
-  "id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status, why_text";
+  "id, title, category, kind, cadence, target_per_period, savings_target_chf, start_date, status, why_text, plan_text";
 
 // All reads go through RLS: users only ever get their own rows.
 export async function getActiveResolutions(): Promise<Resolution[]> {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { saveDeposit } from "@/app/(app)/actions/checkins";
 import { CategoryIcon } from "@/components/resolutions/category-icon";
+import { PlanLine } from "@/components/resolutions/plan-line";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -180,6 +181,7 @@ export function SavingsCard({
             </span>
             <span className="font-title text-2xl leading-tight break-words">{resolution.title}</span>
           </span>
+          {resolution.plan_text && <PlanLine plan={resolution.plan_text} />}
           <span className="relative block">
             <ProgressBar value={plan.saved} max={goal} label={`${plan.percent} % des Sparziels`} />
             {[25, 50, 75].map((m) => (
