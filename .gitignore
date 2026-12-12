@@ -59,3 +59,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+
+# Local project summary (screenshots, diagram, status)
+/Summary/
+
+# Font packages dropped into the project root (only assets/fonts/ is used)
+/BarlowCondensed-*.ttf
