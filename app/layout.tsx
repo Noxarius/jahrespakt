@@ -35,6 +35,15 @@ export const metadata: Metadata = {
   // iOS home screen: icon, title and status bar of the installed app.
   icons: { icon: { url: "/icon.svg", type: "image/svg+xml" }, apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Jahrespakt", statusBarStyle: "default" },
+  // Social preview; the image comes from app/opengraph-image.tsx.
+  openGraph: {
+    type: "website",
+    siteName: "Jahrespakt",
+    locale: "de_CH",
+    title: "Jahrespakt – 2027 packen wir's an",
+    description: "Die App, mit der du deine Vorsätze dieses Mal wirklich durchziehst.",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
