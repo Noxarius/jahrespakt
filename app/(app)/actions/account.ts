@@ -10,8 +10,7 @@ export type DeleteAccountState = { status: "idle" | "error"; message: string };
 
 const confirmSchema = z.object({ confirm: z.literal("LÖSCHEN") });
 
-// Deletes the account for good: waitlist entry (same e-mail) and the auth
-// user. Profile, resolutions, check-ins, restarts, rest days, stamps, the Gipfelbuch, the letter, own ropes (with their members and invites) rope memberships and Zupfer are removed with it
+// Deletes the account for good: the auth user. Profile, resolutions, check-ins, restarts, rest days, stamps, the Gipfelbuch, the letter, own ropes (with their members and invites) rope memberships and Zupfer are removed with it
 // by the foreign keys (on delete cascade). Needs the service role, which
 // only exists on the server.
 export async function deleteAccount(
@@ -31,14 +30,6 @@ export async function deleteAccount(
 
   const admin = createAdminClient();
   const failed = { status: "error" as const, message: "Das Löschen hat nicht geklappt. Versuch es bitte nochmals." };
-
-  if (user.email) {
-    const { error } = await admin.from("waitlist").delete().eq("email", user.email.toLowerCase());
-    if (error) {
-      console.error("delete waitlist entry failed", error.code, error.message);
-      return failed;
-    }
-  }
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {

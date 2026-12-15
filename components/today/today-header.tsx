@@ -20,7 +20,7 @@ export function TodayHeader({ today, hour }: { today: string; hour: number }) {
       {daysTo2027 > 0 ? (
         <p className="text-muted-foreground">
           Noch <span className="font-semibold text-ink">{daysTo2027} {daysTo2027 === 1 ? "Tag" : "Tage"}</span>{" "}
-          bis 2027 – nutz die Aufwärmrunde, um die Check-ins auszuprobieren.
+          bis 2027. Tipp auf einen Vorsatz, wenn du ihn gemacht hast.
         </p>
       ) : (
         <p className="text-muted-foreground">Tipp auf einen Vorsatz, wenn du ihn gemacht hast.</p>

@@ -7,6 +7,7 @@ import { archiveResolution } from "@/app/(app)/actions/resolutions";
 import { CardSkeleton } from "@/components/app/card-skeleton";
 import { EditResolutionForm } from "@/components/resolutions/edit-resolution-form";
 import { Button } from "@/components/ui/button";
+import { todayZurich } from "@/lib/periods";
 import { getResolution } from "@/lib/resolutions/queries";
 import { remainingMonths2027 } from "@/lib/resolutions/savings";
 
@@ -32,7 +33,7 @@ async function EditResolution({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <EditResolutionForm resolution={resolution} remainingMonths={remainingMonths2027()} />
+      <EditResolutionForm resolution={resolution} remainingMonths={remainingMonths2027()} today={todayZurich()} />
       <form action={archiveResolution} className="flex flex-col gap-2 border-t pt-6">
         <input type="hidden" name="id" value={resolution.id} />
         <p className="text-sm text-muted-foreground">

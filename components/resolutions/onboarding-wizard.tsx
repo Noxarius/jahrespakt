@@ -10,6 +10,7 @@ import { TrailSign } from "@/components/brand/trail-sign";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { planSuggestions } from "@/lib/plans/suggestions";
 import { describeStep } from "@/lib/resolutions/describe";
+import { defaultStartChoice, describeStart } from "@/lib/resolutions/start-date";
 import type { ResolutionTemplate } from "@/lib/resolutions/templates";
 import type { ResolutionDraft } from "@/lib/resolutions/types";
 import { announceStamps } from "@/lib/stamps/events";
@@ -21,18 +22,22 @@ import { TemplatePicker } from "./template-picker";
 
 const initialState: ResolutionFormState = { status: "idle", message: "" };
 
-const EMPTY_DRAFT: ResolutionDraft = {
-  title: "",
-  category: "andere",
-  kind: "habit",
-  cadence: "weekly",
-  target: 3,
-  savingsTarget: "",
-  why: "",
-  plan: "",
-};
+function emptyDraft(today: string): ResolutionDraft {
+  return {
+    title: "",
+    category: "andere",
+    kind: "habit",
+    cadence: "weekly",
+    target: 3,
+    savingsTarget: "",
+    why: "",
+    plan: "",
+    startChoice: defaultStartChoice(today),
+    startCustom: "",
+  };
+}
 
-function draftFromTemplate(template: ResolutionTemplate): ResolutionDraft {
+function draftFromTemplate(template: ResolutionTemplate, today: string): ResolutionDraft {
   return {
     title: template.makeTitle(template.target, template.cadence),
     category: template.category,
@@ -42,6 +47,8 @@ function draftFromTemplate(template: ResolutionTemplate): ResolutionDraft {
     savingsTarget: template.kind === "savings" ? String(template.target) : "",
     why: "",
     plan: "",
+    startChoice: defaultStartChoice(today),
+    startCustom: "",
   };
 }
 
@@ -49,9 +56,11 @@ function draftFromTemplate(template: ResolutionTemplate): ResolutionDraft {
 export function OnboardingWizard({
   onRestart,
   remainingMonths,
+  today,
 }: {
   onRestart: () => void;
   remainingMonths: number;
+  today: string;
 }) {
   const [state, formAction, pending] = useActionState(async (prev: ResolutionFormState, formData: FormData) => {
     const result = await createResolution(prev, formData);
@@ -61,7 +70,7 @@ export function OnboardingWizard({
   const [chosenStep, setChosenStep] = useState<1 | 2>(1);
   const [template, setTemplate] = useState<ResolutionTemplate | null>(null);
   const [titleTouched, setTitleTouched] = useState(false);
-  const [draft, setDraft] = useState<ResolutionDraft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<ResolutionDraft>(() => emptyDraft(today));
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
@@ -80,7 +89,7 @@ export function OnboardingWizard({
   function start(nextTemplate: ResolutionTemplate | null) {
     setTemplate(nextTemplate);
     setTitleTouched(false);
-    setDraft(nextTemplate ? draftFromTemplate(nextTemplate) : EMPTY_DRAFT);
+    setDraft(nextTemplate ? draftFromTemplate(nextTemplate, today) : emptyDraft(today));
     setChosenStep(2);
   }
 
@@ -132,6 +141,9 @@ export function OnboardingWizard({
               savings_target_chf: savings,
             }, remainingMonths)}
           </p>
+          {state.startDate && (
+            <p className="label-caps text-summit">Start {describeStart(state.startDate, today)}</p>
+          )}
         </div>
         <div className="flex flex-col gap-3">
           <Link href="/heute" className={buttonVariants({ className: "animate-glow h-12 text-base font-semibold" })}>
@@ -198,6 +210,8 @@ export function OnboardingWizard({
         canChangeKind={!template}
         remainingMonths={remainingMonths}
         planSuggestions={planSuggestions(template?.id ?? null, draft.category)}
+        today={today}
+        startEditable
       />
       {state.status === "error" && (
         <p role="alert" className="text-sm text-destructive">
