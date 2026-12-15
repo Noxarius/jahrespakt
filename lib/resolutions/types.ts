@@ -1,3 +1,5 @@
+import type { StartChoice } from "./start-date";
+
 export const CATEGORIES = [
   "sport",
   "gesundheit",
@@ -59,4 +61,7 @@ export type ResolutionDraft = {
   savingsTarget: string;
   why: string;
   plan: string;
+  // When it starts (see lib/resolutions/start-date.ts); custom = "YYYY-MM-DD".
+  startChoice: StartChoice;
+  startCustom: string;
 };

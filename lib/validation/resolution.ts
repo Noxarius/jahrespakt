@@ -9,6 +9,7 @@ import {
   MAX_PLAN_LENGTH,
   MAX_WHY_LENGTH,
 } from "@/lib/resolutions/types";
+import { resolveStartDate, START_CHOICES } from "@/lib/resolutions/start-date";
 
 // Accepts "5000", "5'000", "5 000" or "5000.50" / "5000,50".
 const chfAmount = z.preprocess(
@@ -83,7 +84,16 @@ export type ResolutionInput = z.infer<typeof resolutionInputSchema>;
 
 export const resolutionIdSchema = z.uuid();
 
-export type ResolutionField = "title" | "category" | "kind" | "cadence" | "target" | "savings_target" | "why" | "plan";
+export type ResolutionField =
+  | "title"
+  | "category"
+  | "kind"
+  | "cadence"
+  | "target"
+  | "savings_target"
+  | "why"
+  | "plan"
+  | "start_date";
 
 export type ResolutionFormState = {
   // "limit": the free plan's 3 active resolutions are reached.
@@ -91,6 +101,8 @@ export type ResolutionFormState = {
   message: string;
   // After a successful create: no further free resolution possible.
   atLimit?: boolean;
+  // After a successful create: the stored start date.
+  startDate?: string;
   fieldErrors?: Partial<Record<ResolutionField, string>>;
 };
 
@@ -105,6 +117,22 @@ export function readResolutionForm(formData: FormData) {
     why: formData.get("why") ?? undefined,
     plan: formData.get("plan") ?? undefined,
   });
+}
+
+const startInputSchema = z.object({
+  choice: z.enum(START_CHOICES, { error: "Wähle, wann du startest." }),
+  custom: z.string().trim().default(""),
+});
+
+// Start date from the form ("start_choice", "start_custom"), checked
+// against today on the server: 01.01.2027, today or today–31.12.2027.
+export function readStartDate(formData: FormData, today: string) {
+  const parsed = startInputSchema.safeParse({
+    choice: formData.get("start_choice"),
+    custom: formData.get("start_custom") ?? undefined,
+  });
+  if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Wähle ein Datum." };
+  return resolveStartDate(parsed.data.choice, parsed.data.custom, today);
 }
 
 export function toFormError(error: z.ZodError): ResolutionFormState {

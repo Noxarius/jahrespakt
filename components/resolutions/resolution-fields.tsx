@@ -16,6 +16,7 @@ import type { ResolutionFormState } from "@/lib/validation/resolution";
 import { ChoiceGroup } from "./choice-group";
 import { TargetStepper } from "./target-stepper";
 import { PlanField } from "./plan-field";
+import { StartDateField } from "./start-date-field";
 import { WhyField } from "./why-field";
 
 const KIND_OPTIONS = [
@@ -45,6 +46,8 @@ export function ResolutionFields({
   canChangeKind,
   remainingMonths,
   planSuggestions,
+  today,
+  startEditable,
 }: {
   draft: ResolutionDraft;
   onChange: (patch: Partial<ResolutionDraft>) => void;
@@ -53,6 +56,10 @@ export function ResolutionFields({
   canChangeKind: boolean;
   remainingMonths: number;
   planSuggestions: readonly string[];
+  // Today (Europe/Zurich, from the server) and whether the start date can
+  // still be chosen (not once the resolution has started).
+  today: string;
+  startEditable: boolean;
 }) {
   const savingsAmount = parseChfInput(draft.savingsTarget);
 
@@ -151,6 +158,16 @@ export function ResolutionFields({
               : "Gib einen Betrag ein – wir rechnen dir den Monatsbetrag aus."}
           </p>
         </div>
+      )}
+
+      {startEditable && (
+        <StartDateField
+          today={today}
+          choice={draft.startChoice}
+          custom={draft.startCustom}
+          onChange={onChange}
+          error={fieldErrors.start_date}
+        />
       )}
 
       <PlanField

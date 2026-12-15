@@ -5,7 +5,9 @@ import Link from "next/link";
 
 import { updateResolution } from "@/app/(app)/actions/resolutions";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { formatDateCh } from "@/lib/periods";
 import { planSuggestions } from "@/lib/plans/suggestions";
+import { choiceForStartDate } from "@/lib/resolutions/start-date";
 import type { Resolution, ResolutionDraft } from "@/lib/resolutions/types";
 import type { ResolutionFormState } from "@/lib/validation/resolution";
 
@@ -13,7 +15,8 @@ import { ResolutionFields } from "./resolution-fields";
 
 const initialState: ResolutionFormState = { status: "idle", message: "" };
 
-function toDraft(resolution: Resolution): ResolutionDraft {
+function toDraft(resolution: Resolution, today: string): ResolutionDraft {
+  const start = choiceForStartDate(resolution.start_date, today);
   return {
     title: resolution.title,
     category: resolution.category,
@@ -24,18 +27,24 @@ function toDraft(resolution: Resolution): ResolutionDraft {
       resolution.savings_target_chf !== null ? String(Number(resolution.savings_target_chf)) : "",
     why: resolution.why_text ?? "",
     plan: resolution.plan_text ?? "",
+    startChoice: start.choice,
+    startCustom: start.custom,
   };
 }
 
 export function EditResolutionForm({
   resolution,
   remainingMonths,
+  today,
 }: {
   resolution: Resolution;
   remainingMonths: number;
+  today: string;
 }) {
   const [state, formAction, pending] = useActionState(updateResolution, initialState);
-  const [draft, setDraft] = useState(() => toDraft(resolution));
+  const [draft, setDraft] = useState(() => toDraft(resolution, today));
+  // Fixed once the resolution has started (checked again on the server).
+  const startEditable = today < resolution.start_date;
 
   return (
     <form action={formAction} className="flex flex-col gap-6" noValidate>
@@ -48,7 +57,12 @@ export function EditResolutionForm({
         canChangeKind={false}
         remainingMonths={remainingMonths}
         planSuggestions={planSuggestions(null, draft.category)}
+        today={today}
+        startEditable={startEditable}
       />
+      {!startEditable && (
+        <p className="text-sm text-muted-foreground">Gestartet am {formatDateCh(resolution.start_date)}.</p>
+      )}
       {state.status === "error" && (
         <p role="alert" className="text-sm text-destructive">
           {state.message}
