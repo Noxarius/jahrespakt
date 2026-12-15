@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Datenschutz – Jahrespakt" };
 
 export default function DatenschutzPage() {
   return (
-    <LegalPage title="Datenschutzerklärung" updated="12.12.2026">
+    <LegalPage title="Datenschutzerklärung" updated="13.12.2026">
       <p>
         Datenschutz ist uns wichtig: Wir speichern nur, was Jahrespakt wirklich
         braucht. Diese Erklärung richtet sich nach dem Schweizer
@@ -20,18 +20,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>2. Warteliste</h2>
-        <p>
-          Wenn du dich auf die Warteliste einträgst, speichern wir deine
-          E-Mail-Adresse und den Zeitpunkt der Anmeldung. Wir nutzen sie
-          ausschliesslich, um dich über den Start von Jahrespakt zu informieren.
-          Wir speichern deine E-Mail-Adresse bis spätestens 31.03.2027 und
-          löschen sie danach. Auf Wunsch löschen wir sie jederzeit sofort –
-          eine E-Mail an uns genügt.
-        </p>
-      </section>
-      <section>
-        <h2>3. Konto, Vorsätze und Check-ins</h2>
+        <h2>2. Konto, Vorsätze und Check-ins</h2>
         <p>
           Du meldest dich mit deiner E-Mail-Adresse an und bekommst einen
           Anmeldelink, ein Passwort gibt es nicht. Für dein Konto speichern
@@ -53,8 +42,7 @@ export default function DatenschutzPage() {
           Wir nutzen diese Daten nur, um dir die App bereitzustellen. Auf
           deiner Kontoseite kannst du jederzeit alle deine Daten als Datei
           (JSON) herunterladen und dein Konto selbst löschen. Beim Löschen
-          entfernen wir sofort alle deine Daten, auch einen Eintrag auf der
-          Warteliste mit derselben E-Mail-Adresse.
+          entfernen wir sofort alle deine Daten.
         </p>
         <p>
           Wenn du Jahrespakt als App auf deinem Startbildschirm installierst,
@@ -64,7 +52,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>4. Seilschaft</h2>
+        <h2>3. Seilschaft</h2>
         <p>
           In einer Seilschaft (gratis zu zweit, mit Premium bis zu sechs
           Personen) sehen die Mitglieder voneinander nur: deinen
@@ -94,7 +82,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>5. Kompass: Warum-Satz, Wenn-Dann-Plan, Brief und Rasttage</h2>
+        <h2>4. Kompass: Warum-Satz, Wenn-Dann-Plan, Brief und Rasttage</h2>
         <p>
           Zu jedem Vorsatz kannst du freiwillig einen Warum-Satz (max. 140
           Zeichen) und einen Wenn-Dann-Plan (max. 80 Zeichen) speichern. Beide
@@ -124,7 +112,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>6. Tourenbuch: Stempel, Gipfelbuch und Gipfelkarte</h2>
+        <h2>5. Tourenbuch: Stempel, Gipfelbuch und Gipfelkarte</h2>
         <p>
           Für Hüttenstempel speichern wir, welchen Stempel du wann verdient
           hast und ob er dir schon gezeigt wurde. Einmal verdiente Stempel
@@ -150,12 +138,12 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>7. Hosting und Datenbank</h2>
+        <h2>6. Hosting und Datenbank</h2>
         <ul>
           <li>
             <strong>Vercel Inc.</strong> (USA) hostet diese Website. Die
             Server-Funktionen, die deine Eingaben verarbeiten (z. B.
-            Anmeldung, Check-ins und Warteliste), laufen in einem Rechenzentrum in{" "}
+            Anmeldung und Check-ins), laufen in einem Rechenzentrum in{" "}
             <strong>Dublin (Irland)</strong>. Statische Inhalte wie Texte und
             Bilder liefert Vercel über ein weltweites Netz von Servern aus,
             jeweils vom Standort in deiner Nähe. Dabei werden technisch
@@ -165,7 +153,7 @@ export default function DatenschutzPage() {
           <li>
             <strong>Supabase Inc.</strong> (USA) betreibt unsere Datenbank und
             die Anmeldung per E-Mail-Link. Alle Daten von Jahrespakt (Konto,
-            Vorsätze, Check-ins und Warteliste) werden in einem Rechenzentrum
+            Vorsätze und Check-ins) werden in einem Rechenzentrum
             in <strong>Irland (EU)</strong> gespeichert. Dein Browser hat
             keinen direkten Kontakt zur Datenbank, alles läuft über unsere
             Server-Funktionen in Dublin.
@@ -173,7 +161,7 @@ export default function DatenschutzPage() {
         </ul>
       </section>
       <section>
-        <h2>8. Datenübermittlung ins Ausland</h2>
+        <h2>7. Datenübermittlung ins Ausland</h2>
         <p>
           Alle Daten von Jahrespakt werden in der EU (Irland) gespeichert. Die
           EU gilt nach Schweizer Recht als Raum mit angemessenem Datenschutz.
@@ -199,7 +187,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>9. Kontakt per E-Mail</h2>
+        <h2>8. Kontakt per E-Mail</h2>
         <p>
           Wenn du uns schreibst, verarbeiten wir deine Nachricht und
           E-Mail-Adresse, um dir zu antworten. Unser E-Mail-Postfach wird von
@@ -207,7 +195,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>10. Cookies und Analyse</h2>
+        <h2>9. Cookies und Analyse</h2>
         <p>
           Diese Seite setzt derzeit keine Tracking-Cookies. Technisch notwendig sind
           das Anmelde-Cookie und, wenn du einen Einladungslink zu einer
@@ -218,7 +206,7 @@ export default function DatenschutzPage() {
         </p>
       </section>
       <section>
-        <h2>11. Deine Rechte</h2>
+        <h2>10. Deine Rechte</h2>
         <p>
           Du hast das Recht auf Auskunft, Berichtigung und Löschung deiner Daten
           sowie auf Herausgabe deiner Daten. Export und Löschung kannst du
